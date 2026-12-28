@@ -41,10 +41,12 @@
 
     <section class="day-section" data-plan-only hidden aria-labelledby="workout-title">
       <nav id="day-navigation" class="day-navigation" aria-label="Trainingstag" hidden></nav>
+      <nav id="phase-navigation" class="phase-navigation" aria-label="Trainingsphase für Vorgabe und Tempo" hidden></nav>
       <div class="workout-head">
         <h2 id="workout-title" class="workout-title"></h2>
         <span id="today-label" class="today-label"></span>
       </div>
+      <button id="training-start" class="training-button training-start" type="button">Training starten</button>
       <details id="workout-warmup" class="warmup" open hidden>
         <summary>
           <span id="warmup-heading" class="warmup-heading">Aufwärmen</span>
@@ -59,7 +61,6 @@
         <h2 id="exercise-heading">Übungen</h2>
         <span id="exercise-count" class="count-badge"></span>
       </div>
-      <nav id="phase-navigation" class="phase-navigation" aria-label="Trainingsphase für Vorgabe und Tempo" hidden></nav>
       <p id="log-message" class="log-message" role="status" hidden></p>
       <div id="exercise-list" class="exercise-list" aria-live="polite"></div>
     </section>
@@ -110,12 +111,12 @@
           <h3>Bedienung</h3>
           <ul>
             <li><strong>−</strong> / <strong>+</strong> neben der Woche: zur vorherigen Woche zurück bzw. nächste Woche starten – wenn die Leistung es erlaubt. Die Phase folgt der Woche.</li>
-            <li>Karte antippen öffnet das Protokoll der Übung.</li>
+            <li>„Training starten“ zeigt jede Übung einzeln und groß, beginnend mit dem Aufwärmen. „Leistung eintragen“ öffnet die Eingabe, „Weiter →“ führt zur nächsten Übung.</li>
+            <li>Im Training: <strong>‹</strong> / <strong>›</strong> = zurück bzw. weiter ohne Eingabe · <strong>!</strong> = Sicherheitsregeln · <strong>✕</strong> = zurück zur Übersicht. „Training fortsetzen“ springt zur ersten offenen Übung.</li>
             <li>Power antippen speichert sofort – auch mit unveränderten Werten vom letzten Mal.</li>
             <li>Wdh. eintragen: eine Zahl pro Übung. Weichen die Sätze ab, trage den abgerundeten Durchschnitt ein und schreibe die Einzelheiten in den Kommentar.</li>
             <li>„Historie“ zeigt deine Leistung in allen bisherigen Trainings der Übung als Diagramm und Liste.</li>
-            <li>„Weiter →“ springt zur nächsten offenen Übung.</li>
-            <li><strong>+</strong> = heute noch offen · <strong>✓</strong> = heute erfasst · grüner Rahmen = nächste Übung</li>
+            <li><strong>✓</strong> = heute erfasst · grüner Rahmen = nächste Übung</li>
             <li>„Eintrag löschen“ lässt sich einige Sekunden lang rückgängig machen.</li>
           </ul>
         </div>
@@ -188,10 +189,34 @@
     <p id="load-error" class="load-error" role="alert" hidden></p>
   </main>
 
+  <!-- Trainingsmodus: eine Seite je Schritt, verdeckt die Übersicht (ui-training.js) -->
+  <section id="training" class="training" aria-label="Training" hidden>
+    <div class="training-head">
+      <button id="training-close" class="training-nav" type="button" aria-label="Training verlassen, zur Übersicht">✕</button>
+      <p id="training-position" class="training-position"></p>
+      <button id="training-safety" class="training-nav training-safety" type="button" aria-label="Sicherheitsregeln" aria-haspopup="dialog">!</button>
+      <button id="training-back" class="training-nav" type="button" aria-label="Zurück">‹</button>
+      <button id="training-forward" class="training-nav" type="button" aria-label="Nächste Übung">›</button>
+    </div>
+    <p id="training-message" class="log-message" role="status" hidden></p>
+    <div id="training-text" class="training-text"></div>
+    <div id="training-action" class="training-action"></div>
+  </section>
+
   <div id="undo-bar" class="undo-bar" role="status" hidden>
     <span id="undo-text"></span>
     <button id="undo-button" class="undo-button" type="button">Rückgängig</button>
   </div>
+
+  <dialog id="safety-dialog" class="history-dialog" aria-labelledby="safety-title">
+    <div class="history-window">
+      <div class="history-head">
+        <h2 id="safety-title">Sicherheit zuerst</h2>
+        <button id="safety-close" class="history-close" type="button" aria-label="Sicherheitsregeln schließen">✕</button>
+      </div>
+      <div id="safety-rules-training" class="history-content info-content"></div>
+    </div>
+  </dialog>
 
   <dialog id="history-dialog" class="history-dialog" aria-labelledby="history-title">
     <div class="history-window">

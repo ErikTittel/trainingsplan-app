@@ -1,5 +1,5 @@
-// Oberfläche: aufklappbarer Protokollbereich einer Übungskarte.
-// Aufbau: „Historie“ (sobald es einen Eintrag gibt) → Wertfelder (Wdh. zuerst) →
+// Oberfläche: Protokollbereich (Eingabe) einer Übung im Trainingsmodus.
+// Aufbau: Wertfelder (Wdh. zuerst) →
 // Power als drei Direkt-Knöpfe → Kommentar → Status und „Eintrag löschen“ → „Weiter →“.
 // Die Felder sind mit dem heutigen bzw. dem letzten Eintrag vorbelegt. Jede Änderung speichert
 // sofort den ganzen sichtbaren Stand; ein Antippen einer Power-Stufe speichert also auch
@@ -24,30 +24,18 @@ function repsLabel(target, today) {
   return parts.join(" · ");
 }
 
-// ID des Protokollbereichs einer Übung (für aria-controls)
-export function panelId(exerciseId) {
-  return `log-${exerciseId}`;
-}
-
 // info:    Protokollstand der Übung { today, latest, reps, phaseTarget } (siehe app.js)
 // actions: save(raw)       → "saved" | "invalid" | "blocked" | "failed"
 //          remove()        – heutigen Eintrag löschen (ohne Rückfrage, mit Rückgängig)
 //          hasTodayEntry() – gibt es jetzt (nicht beim Öffnen) einen heutigen Eintrag?
-//          next()          – Bereich schließen und nächste offene Übung öffnen
-//          showHistory()   – Ansicht „Historie“ der Übung öffnen
+//          next()          – zur nächsten Übung (nicht, solange ein Feld ungültig ist)
+//          nextLabel       – Beschriftung des Knopfs dafür
 export function renderLogPanel(exercise, info, actions) {
   const spec = exercise.log;
   const panel = makeElement("div", "log-panel");
-  panel.id = panelId(exercise.id);
   const { today } = info;
   const source = today ?? info.latest?.entry ?? {};
   const target = repsTarget(info.phaseTarget);
-
-  const history = makeButton("log-history", "Historie");
-  history.setAttribute("aria-label", `Historie ${exercise.name}`);
-  history.setAttribute("aria-haspopup", "dialog");
-  history.addEventListener("click", () => actions.showHistory());
-  panel.append(history);
 
   const inputs = {};
   // Power, mit der Wertänderungen gespeichert werden: heutige Stufe, sonst der Standard
@@ -138,16 +126,20 @@ export function renderLogPanel(exercise, info, actions) {
   status.append(remove);
   panel.append(status);
 
-  const next = makeButton("log-next", "Weiter →");
-  next.setAttribute("aria-label", "Weiter zur nächsten offenen Übung");
-  next.addEventListener("click", () => actions.next());
+  const next = makeButton("log-next", actions.nextLabel);
+  next.addEventListener("click", () => {
+    // Übernimmt einen Wert, dessen Feld noch den Fokus hat (iOS nimmt ihn beim Antippen nicht weg)
+    document.activeElement?.blur();
+    if (Object.values(inputs).some((input) => input.getAttribute("aria-invalid") === "true")) return;
+    actions.next();
+  });
   panel.append(next);
   return panel;
 }
 
-// Aktualisiert Power, Status, „Eintrag löschen“ und „Historie“ ohne Neuaufbau.
+// Aktualisiert Sollzeile, Power, Status und „Eintrag löschen“ ohne Neuaufbau.
 export function updateLogPanel(panel, info) {
-  const { today, latest } = info;
+  const { today } = info;
   const repsLabelElement = panel.querySelector(".stepper-reps .stepper-label");
   if (repsLabelElement) repsLabelElement.textContent = repsLabel(repsTarget(info.phaseTarget), today);
   showPower(panel.querySelector(".power-choice"), today?.power ?? null);
@@ -155,7 +147,6 @@ export function updateLogPanel(panel, info) {
     ? "✓ Heute erfasst"
     : "Noch nicht erfasst – Power wählen zum Speichern";
   panel.querySelector(".log-remove").hidden = !today;
-  panel.querySelector(".log-history").hidden = !latest;
 }
 
 // Zahlenfeld mit −/+-Knöpfen. Gibt { element, input } zurück.

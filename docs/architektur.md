@@ -23,9 +23,10 @@ index.html ── js/app.js  (Einstieg + Steuerung: Zustand, Aktionen)
  Oberfläche   Fachlogik (ohne DOM)                    Speicher
  ui-workout   plan.js        ◄── Plandatei            log-storage.js ◄─► localStorage
  ui-exercise  calendar.js
- ui-log-panel log.js
- ui-history   performance.js
- ui-info      format.js
+ ui-training  log.js
+ ui-log-panel performance.js
+ ui-history   format.js
+ ui-info
  ui-backup    ai-package.js  ◄── plan-anleitung.md, beispielplan.json
  ui-plan
  ui-ai
@@ -36,7 +37,7 @@ index.html ── js/app.js  (Einstieg + Steuerung: Zustand, Aktionen)
 
 | Datei | Aufgabe | darf benutzen |
 |---|---|---|
-| `js/app.js` | Einstieg: Service Worker registrieren, gespeicherten Plan und Protokoll laden (ohne gültigen Plan: Ladeansicht), Bildschirm wachhalten (Wake Lock). Hält den **Zustand** und die **Aktionen** (Plan laden, vorherigen Plan wiederherstellen, Woche weiter/zurück, Tag/Phase wählen, Protokollbereich öffnen, „Weiter“, Eintrag speichern/löschen/rückgängig, sichern, wiederherstellen samt Plan aus der Sicherung, für KI kopieren – Plan optimieren bzw. neuen Plan erstellen –, Anzeigezustand merken) und stößt das Neuzeichnen an. | alle |
+| `js/app.js` | Einstieg: Service Worker registrieren, gespeicherten Plan und Protokoll laden (ohne gültigen Plan: Ladeansicht), Bildschirm wachhalten (Wake Lock). Hält den **Zustand** und die **Aktionen** (Plan laden, vorherigen Plan wiederherstellen, Woche weiter/zurück, Tag/Phase wählen, Trainingsmodus starten/verlassen und darin blättern, Eintrag speichern/löschen/rückgängig, sichern, wiederherstellen samt Plan aus der Sicherung, für KI kopieren – Plan optimieren bzw. neuen Plan erstellen –, Anzeigezustand merken) und stößt das Neuzeichnen an. | alle |
 | `js/plan.js` | Plandatei prüfen (`parsePlanFile`, `validatePlan`) und zum Plan-Modell aufbereiten (Phasenwerte immer als Objekt, Einheiten nach Wochentag sortiert, Übungsnummern aus der Reihenfolge, `totalWeeks`, `retiredExercises`, unveränderter Inhalt als `source`); Plan mit dem Protokoll vergleichen (`compareWithLog`: fehlende Übungen mit Einträgen, anderer Titel); Inhalte vergleichen (`samePlan`) | calendar, log |
 | `js/calendar.js` | Datum, Wochentage, Woche begrenzen (`clampWeek`), Startwert der Woche aus `startDate` (`initialWeek`), Phase und Entlastungswoche einer Woche, Trainingstag von heute/als Nächstes | – |
 | `js/log.js` | Protokoll-Regeln: Format, Grenzwerte, Prüfung, eingestellte Woche (`currentWeek`: prüfen, Startwert, setzen), Einträge setzen/löschen/wiederherstellen, jüngster Eintrag, alle Einträge einer Übung (`exerciseHistory`), Migration, Import/Zusammenführen (inkl. Woche) | calendar |
@@ -45,9 +46,10 @@ index.html ── js/app.js  (Einstieg + Steuerung: Zustand, Aktionen)
 | `js/ai-package.js` | KI-Pakete: `plan-anleitung.md` und `beispielplan.json` laden (`loadGuide`, `loadExamplePlan`); Paket „Plan optimieren“ aus Anleitung, geltendem Plan, Protokoll und Anweisungen (`buildAiPackage`); Auftrag „Neuen Plan erstellen“ aus Anleitung und Beispielplan (`buildCreatePackage`); Dateinamen | – |
 | `js/format.js` | Anzeigetexte: Tempo, Kürzel, Zahlen, Einträge (Wdh. zuerst), Sollwert der Wdh. aus der Vorgabe (`repsTarget`), Woche/Phase, Power-Symbole, Rückfragetext zum Planwechsel (`describePlanChange`), Leistungswert (`formatScore`), Angaben zur Person (`describeAthlete`), Planzeile (`describePlanLine`), Ladedatum (`formatLoadedDate`) | calendar, log |
 | `js/dom.js` | `makeElement`, `makeButton`, `makeSvgElement` | – |
-| `js/ui-workout.js` | Wochensteuerung im Kopf („Woche N von 12“, „−“/„+“, Phase darunter), Tag- und Phasenknöpfe (Spaltenzahl nach Zahl der Einheiten bzw. Phasen: `dayColumns`, CSS-Variable `--columns`), Kopf der Einheit, Aufwärmliste, Übungsliste mit Fortschritt („x / y“, nächste Übung), Power-Legende, Rückgängig-Leiste | dom, calendar, format |
-| `js/ui-exercise.js` | Übungskarte (inkl. einklappbarem Hinweis), Protokoll-Zusammenfassung, erledigt-Zustand, Speicher-Bestätigung | dom, format, ui-log-panel |
-| `js/ui-log-panel.js` | Protokollbereich: Link „Historie“, Zahlen-Stepper (Wdh. zuerst, Beschriftung mit Soll/Ist), Power-Knöpfe, Kommentar, Status, „Weiter →“ | dom, log, format |
+| `js/ui-workout.js` | Wochensteuerung im Kopf („Woche N von 12“, „−“/„+“, Phase darunter), Tag- und Phasenknöpfe (Spaltenzahl nach Zahl der Einheiten bzw. Phasen: `dayColumns`, CSS-Variable `--columns`), Kopf der Einheit, Aufwärmliste (`warmupSteps`, auch für den Trainingsmodus), Knopf „Training starten“, Übungsliste mit Fortschritt („x / y“, nächste Übung), Power-Legende, Rückgängig-Leiste | dom, calendar, format |
+| `js/ui-exercise.js` | Übungskarte der Übersicht (nur Anzeige, inkl. einklappbarem Hinweis), Protokoll-Zusammenfassung, erledigt-Zustand | dom, format |
+| `js/ui-training.js` | Trainingsmodus: bildschirmfüllende Seite für Aufwärmen bzw. eine Übung (Anweisungen oder Eingabe), Kopf mit Blättern, Sicherheitsregeln-Fenster, Einpassen der Schriftgröße (`fitText`), Speicher-Bestätigung | dom, format, ui-log-panel, ui-workout |
+| `js/ui-log-panel.js` | Protokollbereich im Trainingsmodus: Zahlen-Stepper (Wdh. zuerst, Beschriftung mit Soll/Ist), Power-Knöpfe, Kommentar, Status, „Weiter →“ | dom, log, format |
 | `js/ui-history.js` | Ansicht „Historie“ (`<dialog>`): Kennzahlen, Liniendiagramm als SVG, Liste aller Trainings | dom, format, performance |
 | `js/ui-info.js` | „Sicherheit zuerst“, „Plan & Progression“ (vollständiger übergreifender Plan: Grundidee, Wochenverteilung, Phasen mit ihren Hinweisen, Progression, Ampelregel, weitere Themen, Kennzahlen …) | dom, format |
 | `js/ui-backup.js` | „Protokoll sichern“ (auch in der Ladeansicht): Stand, Datei teilen/herunterladen (`deliverFile`, auch für das KI-Paket), Datei wählen | – |
@@ -74,7 +76,8 @@ index.html ── js/app.js  (Einstieg + Steuerung: Zustand, Aktionen)
 | `plan` | Plan-Modell aus `plan.js`; `null` = kein gültiger Plan (Ladeansicht) | nein (wird beim Start aus `planRecord` aufbereitet) |
 | `planRecord`, `previousRecord` | geltender und vorheriger Plan als gespeicherte Einträge `{ loadedAt, plan }` (`plan` = Inhalt der Plandatei) | ja, `trainingsplan.plan` bzw. `.previous` |
 | `workoutId`, `phaseId` | gewählte Einheit und Phase; Start: heutiger/nächster Trainingstag, Phase der eingestellten Woche; jeder Wochenwechsel wählt die Phase der neuen Woche | für denselben Tag¹ |
-| `openExerciseId` | Übung mit offenem Protokollbereich (höchstens eine; Einheitenwechsel schließt) | für denselben Tag¹ |
+| `training` | Seite im Trainingsmodus `{ exerciseId, entry }` (`exerciseId: null` = Aufwärmen, `entry` = Eingabe offen); `null` = Übersicht | für denselben Tag¹ |
+| `overviewScrollY` | Scrollposition der Übersicht, solange der Trainingsmodus sie verdeckt | für denselben Tag¹ |
 | `warmupOpen` | Aufwärmblock offen (Einheitenwechsel öffnet) | für denselben Tag¹ |
 | `guide`, `examplePlan` | Text von `plan-anleitung.md` bzw. `beispielplan.json` (vorab geladen; `null` = noch nicht) | nein |
 | `log`, `logWritable`, `logBlockedText`, `logNotice`, `logStatus` | Protokoll (samt eingestellter Woche `log.currentWeek`, gelesen über `currentWeek()`), ob gespeichert werden darf, Meldung beim Start (auch in der Ladeansicht gezeigt) und Ergebnis von `loadLog` | `log` ja |
@@ -86,14 +89,20 @@ index.html ── js/app.js  (Einstieg + Steuerung: Zustand, Aktionen)
 Ablauf einer Aktion: Oberfläche ruft Rückruf → `app.js` ändert `state` bzw. `state.log` →
 speichert bei Protokolländerungen sofort (`commitLog`) → zeichnet neu. Zwei Arten des Neuzeichnens:
 
-- `showWorkout()` baut die Einheit mit allen Karten neu (Woche/Tag/Phase wechseln, Bereich
-  öffnen/schließen, Eintrag löschen, Wiederherstellen).
-- `updateCardSummary()` aktualisiert nach dem Speichern nur die Angaben einer Karte, **ohne
-  Neuaufbau** – so bleiben Fokus und Eingaben im offenen Bereich erhalten. Danach aktualisiert
-  `showProgress()` Zähler und „nächste Übung“, `flashSaved()` zeigt die Bestätigung.
+- `showWorkout()` baut die Einheit mit allen Karten neu (Woche/Tag/Phase wechseln,
+  Eintrag löschen, Wiederherstellen); `showTraining()` zeichnet die Seite des Trainingsmodus neu
+  (Blättern, Eingabe öffnen, Eintrag löschen).
+- `updateCardSummary()` und `updateExercisePage()` aktualisieren nach dem Speichern nur die Angaben
+  der Karte bzw. der Seite, **ohne Neuaufbau** – so bleiben Fokus und Eingaben erhalten. Danach
+  aktualisiert `showProgress()` Zähler und „nächste Übung“.
+
+**Trainingsmodus:** `#training` liegt außerhalb von `.app-shell`; solange er sichtbar ist, ist die
+Übersicht ausgeblendet (`hidden`) und kann nicht scrollen. `fitText` sucht die größte Schrift, mit
+der der Text in den freien Platz passt (`--main-size`, `--detail-size`, Grenzen in `FONT_RANGES`),
+nach jedem Seitenwechsel, nach dem Speichern und bei Größenänderung (`ResizeObserver`).
 
 Schlägt Speichern fehl, lädt `commitLog` den gespeicherten Stand neu und zeigt eine Meldung in
-`#log-message`.
+`#log-message` und `#training-message`.
 
 **Plan laden:** `loadPlanFile` liest die Datei, `parsePlanFile` prüft sie, `confirmPlanChange` fragt
 nach, wenn der Plan nicht zum Protokoll passt (`compareWithLog`), `putPlanIntoEffect` speichert

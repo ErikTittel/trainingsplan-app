@@ -190,8 +190,9 @@ geprüft (A7). Ist er unlesbar oder besteht er die Prüfung nicht, wird er unter
 der vorherige Plan bleibt. Ohne Plan schreibt die App nichts ins Protokoll (auch keine Woche). Der
 Service Worker berührt diese Schlüssel nie, der Plan liegt nicht im Cache.
 
-**Anzeigezustand** `trainingsplan.view`: `{ date, workoutId, phaseId, openExerciseId,
-warmupOpen, scrollY }`. Wird nur übernommen, wenn `date` der heutige Tag ist; unbekannte IDs
+**Anzeigezustand** `trainingsplan.view`: `{ date, workoutId, phaseId, training,
+warmupOpen, scrollY }`. `training` = `null` (Übersicht) oder `{ exerciseId, entry }`
+(`exerciseId: null` = Aufwärmen, `entry` = Eingabe offen). Wird nur übernommen, wenn `date` der heutige Tag ist; unbekannte IDs
 werden ignoriert. Er gehört nicht zum Protokoll und nicht zur Sicherungsdatei; Lese- und
 Schreibfehler werden still ignoriert.
 

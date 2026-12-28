@@ -1,36 +1,22 @@
-// Oberfläche: Übungskarte.
+// Oberfläche: Übungskarte der Übersicht (nur Anzeige; erfasst wird im Trainingsmodus, ui-training.js).
 // Fester Aufbau: Name → Kennzahlenzeile (Vorgabe, Tempo, RPE, Pause) → Zweck, Ablauf, Hinweis.
-// Leere Angaben werden weggelassen. Das Nummernfeld ist zugleich der Schalter für den
-// Protokollbereich darunter; die ganze Kachel öffnet bzw. schließt ihn.
+// Leere Angaben werden weggelassen.
 // Gibt es zur Übung schon einen Eintrag, stehen Wdh., Gewicht/Zeit und Power hinter dem Namen und der
 // Kommentar hinter dem Zweck (immer der jüngste Eintrag, heute oder vom letzten Training).
 
-import { makeElement, makeButton } from "./dom.js";
+import { makeElement } from "./dom.js";
 import { abbreviate, formatEntry, formatTempo, trainingDetail } from "./format.js";
-import { panelId, updateLogPanel } from "./ui-log-panel.js";
 
 // options:
 //   phaseId    – gewählte Phase
-//   isOpen     – Protokollbereich offen?
 //   info       – Protokollstand der Übung { today, latest } (siehe app.js)
 //   totalWeeks – Länge des Plans
-//   onToggle   – Kachel angetippt
-//   renderPanel – baut den Protokollbereich (nur bei isOpen)
 export function renderExerciseCard(exercise, options) {
   const tempo = formatTempo(exercise.tempo[options.phaseId]);
   const card = makeElement("article", "exercise-card");
   card.dataset.exerciseId = exercise.id;
-  const number = makeButton("exercise-number log-toggle");
+  const number = makeElement("span", "exercise-number");
   number.append(exercise.number, makeElement("span", "log-state"));
-  number.setAttribute("aria-expanded", String(options.isOpen));
-  number.setAttribute("aria-controls", panelId(exercise.id));
-  // Antippen im offenen Bereich (Felder, Power, Kommentar), auf den Hinweis (klappt nur ihn auf)
-  // und markierter Text lösen nichts aus.
-  card.addEventListener("click", (event) => {
-    if (event.target.closest(".log-panel, .instruction-note")) return;
-    if (window.getSelection && window.getSelection().toString()) return;
-    options.onToggle();
-  });
 
   const body = makeElement("div", "exercise-body");
   const titleElement = makeElement("strong", "exercise-title", exercise.name);
@@ -73,14 +59,12 @@ export function renderExerciseCard(exercise, options) {
   }
 
   card.append(number, body);
-  if (options.isOpen) card.append(options.renderPanel());
   updateCardSummary(card, exercise, options.info, options.totalWeeks);
   return card;
 }
 
 // Aktualisiert die Protokollangaben einer Karte (hinter Name und Zweck, Kennzeichen am
-// Nummernfeld, Zustand im offenen Bereich), ohne die Karte neu aufzubauen – so bleiben Fokus und
-// Eingaben im Protokollbereich erhalten.
+// Nummernfeld), ohne sie neu aufzubauen.
 export function updateCardSummary(card, exercise, info, totalWeeks) {
   const { today, latest } = info;
 
@@ -103,22 +87,13 @@ export function updateCardSummary(card, exercise, info, totalWeeks) {
   purpose.hidden = !exercise.why && !noteText;
 
   const state = card.querySelector(".log-state");
-  state.textContent = today ? "✓" : "+";
-  state.classList.toggle("log-state-done", Boolean(today));
+  state.textContent = today ? "✓" : "";
+  if (today) {
+    state.setAttribute("role", "img");
+    state.setAttribute("aria-label", "heute erfasst");
+  } else {
+    state.removeAttribute("role");
+    state.removeAttribute("aria-label");
+  }
   card.classList.toggle("is-done", Boolean(today));
-  card.querySelector(".log-toggle").setAttribute(
-    "aria-label",
-    `Protokoll ${exercise.name}, ${today ? "heute erfasst" : "heute noch nicht erfasst"}`
-  );
-
-  const panel = card.querySelector(".log-panel");
-  if (panel) updateLogPanel(panel, info);
-}
-
-// Kurze sichtbare Bestätigung nach dem Speichern (✓ leuchtet auf); die Animation startet bei
-// jedem Aufruf neu.
-export function flashSaved(card) {
-  card.classList.remove("just-saved");
-  void card.offsetWidth; // erzwingt neues Layout, damit die Animation erneut startet
-  card.classList.add("just-saved");
 }

@@ -17,6 +17,7 @@ const elements = {
   warmup: document.querySelector("#workout-warmup"),
   warmupHeading: document.querySelector("#warmup-heading"),
   warmupSteps: document.querySelector("#warmup-steps"),
+  trainingStart: document.querySelector("#training-start"),
   exerciseCount: document.querySelector("#exercise-count"),
   exerciseList: document.querySelector("#exercise-list"),
   powerLegend: document.querySelector("#power-legend"),
@@ -120,25 +121,40 @@ export function renderWorkout(workout, workouts, cards, warmupOpen, today = new 
     : `${WEEKDAYS[workout.day].name}${todayWorkout ? "" : " · nächste Einheit"}`;
 }
 
-// Aufwärmen als nummerierte Liste; Gruppen ({ title, items }) mit Unterpunkten.
 function renderWarmup(warmup, open) {
   elements.warmupHeading.textContent = `Aufwärmen · ${warmup.duration}`;
-  elements.warmupSteps.replaceChildren(...warmup.steps.map((step) => {
+  elements.warmupSteps.replaceChildren(...warmupSteps(warmup));
+  elements.warmup.open = open;
+  elements.warmup.hidden = false;
+}
+
+// Aufwärmschritte als Listenpunkte; Gruppen ({ title, items }) mit Unterpunkten.
+export function warmupSteps(warmup) {
+  return warmup.steps.map((step) => {
     if (typeof step === "string") return makeElement("li", "", step);
     const item = makeElement("li");
     const list = makeElement("ul");
     for (const text of step.items) list.append(makeElement("li", "", text));
     item.append(makeElement("strong", "", step.title), list);
     return item;
-  }));
-  elements.warmup.open = open;
-  elements.warmup.hidden = false;
+  });
 }
 
-// Fortschritt der Einheit: Zähler „erfasst / gesamt“ und Markierung der nächsten offenen Übung.
+// Knopf „Training starten“ (onStart bei jedem Antippen)
+export function setupTrainingStart(onStart) {
+  elements.trainingStart.addEventListener("click", () => onStart());
+}
+
+export function focusTrainingStart() {
+  elements.trainingStart.focus({ preventScroll: true });
+}
+
+// Fortschritt der Einheit: Zähler „erfasst / gesamt“, Markierung der nächsten offenen Übung und
+// Beschriftung des Trainingsknopfs (fortsetzen, sobald ein Teil der Übungen erfasst ist).
 export function renderProgress(doneCount, total, nextExerciseId) {
   elements.exerciseCount.textContent = `${doneCount} / ${total}`;
   elements.exerciseCount.setAttribute("aria-label", `${doneCount} von ${total} Übungen heute erfasst`);
+  elements.trainingStart.textContent = doneCount > 0 && nextExerciseId ? "Training fortsetzen" : "Training starten";
   for (const card of elements.exerciseList.querySelectorAll(".exercise-card")) {
     card.classList.toggle("is-next", card.dataset.exerciseId === nextExerciseId);
   }

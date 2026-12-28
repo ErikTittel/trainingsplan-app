@@ -23,19 +23,21 @@ Ohne Großbuchstaben-Überschriften und ohne Erklärtexte über den Übungen; Te
 1. **Kopf** – Plantitel klein und gedämpft; darunter groß die Woche („Woche 6 von 12“), rechts
    daneben die Knöpfe **−** und **+**, darunter die Phase („Phase 2“, ggf. „· Entlastungswoche“).
    Siehe „Woche und Phase“.
-2. **Einheit** – ein Knopf je Trainingstag (Wochentag und Kurzname der Einheit), also so viele
+2. **Trainingseinheit** – ein Knopf je Trainingstag (Wochentag und Kurzname der Einheit), also so viele
    Knöpfe, wie der Plan Einheiten hat (1–7), in der Reihenfolge der Woche. Höchstens drei Knöpfe
    je Zeile, gleichmäßig verteilt; die Knöpfe der letzten Zeile füllen die Breite (1, 2, 3 in
-   einer Zeile; 4 → 2 + 2; 5 → 3 + 2; 6 → 3 + 3; 7 → 3 + 3 + 1). Darunter Titel der Einheit,
-   daneben „Heute“ bzw. der Wochentag („· nächste Einheit“ an Tagen ohne Krafttraining).
+   einer Zeile; 4 → 2 + 2; 5 → 3 + 2; 6 → 3 + 3; 7 → 3 + 3 + 1).
    Vorgewählt: heutiger oder nächster Trainingstag.
-3. **Aufwärmen** – aufklappbarer Block „Aufwärmen · 9 Min“ mit nummerierten Schritten; Gruppen
+3. **Phase** – Phasenleiste mit gleich breiten Knöpfen („Phase 1 W1–4“ …, bis zu vier in einer
+   Zeile, mehr brechen um; vorgewählt die Phase der aktuellen Woche) für Vorgabe, Tempo und Ablauf.
+4. **Aktuelle Einheit** – Titel der Einheit, daneben „Heute“ bzw. der Wochentag („· nächste
+   Einheit“ an Tagen ohne Krafttraining).
+5. **Training starten** – großer Knopf, öffnet den Trainingsmodus (siehe dort).
+6. **Aufwärmen** – aufklappbarer Block „Aufwärmen · 9 Min“ mit nummerierten Schritten; Gruppen
    („5 Min Mobility“) mit Unterpunkten. Offen beim Laden und nach einem Wechsel der Einheit.
-4. **Übungen** – nummeriert 1, 2, 3 … in der Reihenfolge des Plans (keine Supersätze); Zähler
-   „erfasst / gesamt“ (z. B. „3 / 8“); Phasenleiste mit gleich breiten Knöpfen („Phase 1 W1–4“ …,
-   bis zu vier in einer Zeile, mehr brechen um; vorgewählt die Phase der aktuellen Woche) für
-   Vorgabe, Tempo und Ablauf; Meldungszeile des Protokolls; Karten.
-5. **Infokarten** (aufklappbar) – „Sicherheit zuerst“ (alle Sicherheitsregeln), „Kürzel &
+7. **Übungen** – nummeriert 1, 2, 3 … in der Reihenfolge des Plans (keine Supersätze); Zähler
+   „erfasst / gesamt“ (z. B. „3 / 8“); Meldungszeile des Protokolls; Karten (nur Anzeige).
+8. **Infokarten** (aufklappbar) – „Sicherheit zuerst“ (alle Sicherheitsregeln), „Kürzel &
    Bedienung“ (Legende aller Kürzel und Symbole, Bedienhinweise), „Plan & Progression“ (der
    vollständige übergreifende Plan: Bedienhinweis zur Woche, Grundidee, Person (Alter, Größe, Körpergewicht), Annahmen, Wochenverteilung,
    Phasen – Überschrift „1 Grundlage · W1–4 · Entlastung W4“ mit den Hinweisen der Phase –,
@@ -48,7 +50,7 @@ Ohne Großbuchstaben-Überschriften und ohne Erklärtexte über den Übungen; Te
 nicht mit. „+“ startet die nächste Woche, wenn die Leistung es erlaubt; „−“ kehrt zur vorherigen
 zurück. Ein Antippen, keine Rückfrage; die Gegenrichtung nimmt einen Wechsel vollständig zurück.
 Nach jedem Wechsel ist die Phase gewählt, zu der die neue Woche laut Plan gehört (auch wenn vorher
-eine andere Phase angesehen wurde); Karten zeigen sofort deren Werte, Einheit, offene Übung und
+eine andere Phase angesehen wurde); Karten zeigen sofort deren Werte, Einheit und
 Aufwärmen bleiben. Bereich 1 bis letzte Planwoche; an der Grenze ist der Knopf deaktiviert. Die
 Woche bleibt dauerhaft erhalten (Neuladen, folgende Tage, App-Update), ist Teil der Sicherung und
 wird bei einem neuen Training im Protokoll vermerkt (ein schon angelegtes Training behält seine
@@ -58,8 +60,8 @@ bleibt die eingestellte Woche (auf den neuen Plan begrenzt). Kann nicht gespeich
 Meldung über der Übungsliste.
 
 **Am selben Tag wieder geöffnet** (z. B. nachdem iOS die App beendet hat): gewählte Einheit und
-Phase, offene Übung, Zustand des Aufwärmens und Scrollposition werden wiederhergestellt. Am
-nächsten Tag beginnt die App neu (heutige Einheit, Phase der eingestellten Woche, alles geschlossen).
+Phase, Seite im Trainingsmodus (auch die offene Eingabe), Zustand des Aufwärmens und Scrollposition werden wiederhergestellt. Am
+nächsten Tag beginnt die App neu (heutige Einheit, Phase der eingestellten Woche, Übersicht).
 
 **Bildschirm:** Solange die App sichtbar ist, bleibt der Bildschirm an (wo das Gerät es erlaubt;
 sonst ohne Hinweis nichts).
@@ -97,20 +99,21 @@ Speicher, ungültiger gespeicherter Plan), zeigt die App nur die **Ladeansicht**
 ```text
 ┌────────────────────────────────────────────┐
 │ 3   Rumänisches Kreuzheben 8 Wdh. · 80 kg 🥵│  Nummernfeld · Name · jüngster Eintrag
-│ +   4×8  ↓2 · 1 · ↑1  RPE 7 → 8  P 2 min    │  Kennzahlen: Vorgabe, Tempo, RPE, Pause
+│ ✓   4×8  ↓2 · 1 · ↑1  RPE 7 → 8  P 2 min    │  Kennzahlen: Vorgabe, Tempo, RPE, Pause
 │     Hüftstrecker für Sprint … „Straps, gut“ │  Zweck · Kommentar des jüngsten Eintrags
 │     • Ablaufschritt …                       │  nur bei Blöcken
 │     Hinweis ▸ Aufstieg in die nächste …     │  nur bei Blöcken; eine Zeile, antippen = ganz
 └────────────────────────────────────────────┘
 ```
 
+- Die Karte zeigt nur an: Antippen bewirkt nichts, erfasst wird im Trainingsmodus.
 - Die Planangaben der gewählten Phase stehen sofort und ohne Antippen da und sind nicht
   aufklappbar; einzige Ausnahme ist der lange Hinweis (siehe unten). Name, Kennzahlenzeile, Zweck
   und Ablaufschritte sind immer sichtbar. Kompaktheit entsteht durch festes Layout und Kürzel,
   nicht durch Verstecken.
 - Feste Reihenfolge; die Vorgabe ist das kräftigste Element der Kennzahlenzeile; die Zeile bricht
   auf schmalen Geräten um. Jede Angabe einmal, leere Angaben fehlen ganz. Bewusste Ausnahmen, weil
-  dort der Vergleich fällt: der Sollwert der Wdh. im geöffneten Protokollbereich und die Ansicht
+  dort der Vergleich fällt: der Sollwert der Wdh. im Protokollbereich und die Ansicht
   „Historie“.
 - Ohne Protokolleintrag ist die Karte so hoch wie ohne Protokollfunktion.
 - Eine Karte steht für genau eine Übung (keine kombinierten Karten); Auswertungen über mehrere
@@ -118,31 +121,64 @@ Speicher, ungültiger gespeicherter Plan), zeigt die App nur die **Ladeansicht**
 - Rangordnung: Name, Vorgabe und Wert des jüngsten Eintrags fallen am stärksten auf; Zweck,
   Kommentar und Hinweis sind zurückgenommen.
 - **Zustand** (ohne Höhenänderung): heute erfasst = Nummernfeld gefüllt, Rand in Akzentfarbe;
-  die erste noch nicht erfasste Karte = Akzentring („nächste Übung“). Nach jedem Speichern
-  leuchtet das ✓ kurz auf (ohne Animation bei reduzierter Bewegung).
+  die erste noch nicht erfasste Karte = Akzentring („nächste Übung“).
 - **Hinweis** unter den Ablaufschritten: eingeklappt eine Zeile („Hinweis ▸ …“), Antippen zeigt
-  den ganzen Text, ohne den Protokollbereich zu öffnen.
+  den ganzen Text.
 - **Kürzel** (jedes verwendete Kürzel steht in der Infokarte „Kürzel & Bedienung“): Tempo `↓3 · 1 · ↑1` = Absenken · Pause unten · Anheben
   (· Pause oben), `X` = explosiv; `P` = Satzpause; `/S.` = pro Seite; `Wdh.` = Wiederholungen pro
   Satz (bei `/S.` pro Seite); `RPE` = Anstrengung 1–10;
   `✓` = heute erfasst; 🥵 schwach · 🙂 ok · 💪 stark = Power; `Entl.` = Entlastungswoche.
-- Unter dem Nummernfeld: `+` (heute nichts erfasst) bzw. `✓` (heute erfasst), ohne zusätzliche
-  Höhe.
+- Unter dem Nummernfeld: `✓`, wenn heute erfasst, ohne zusätzliche Höhe.
 - **Hinter dem Namen** (Akzentfarbe): Werte und Power des jüngsten Eintrags – heute, sonst vom
   letzten Training –, z. B. `10 Wdh. · 80 kg 🙂`, `5 Wdh. · +5 kg 💪` (Zusatzlast), `5 Wdh. 🙂`
   (ohne Zusatzlast), `4 Wdh. · 30 s 🙂`, `40 s · 10 kg 🙂`, ohne Werte nur `💪`. Wiederholungen
   stehen immer zuerst; Einträge ohne Wiederholungen erscheinen ohne sie. Dezimalkomma. Für Screenreader mit „heute“ bzw. „zuletzt W5 · 07.11.“.
 - **Hinter dem Zweck** (kursiv, in „…“): Kommentar desselben Eintrags.
 
+## Trainingsmodus
+
+„Training starten“ ersetzt die Übersicht durch eine bildschirmfüllende Seite je Schritt: zuerst das
+Aufwärmen, dann jede Übung der Einheit in Planreihenfolge. Es gilt die in der Übersicht gewählte
+Phase. Nichts scrollt, damit man nicht versehentlich die Stelle verliert; die Texte sind so groß,
+wie sie auf den Bildschirm passen, damit sie aus einiger Entfernung lesbar sind.
+
+```text
+┌────────────────────────────────────────────┐
+│ [✕]          3 / 8           [!] [‹] [›]   │
+│ Hip Thrust                                 │  Name, Vorgabe: am größten
+│ 3×10                                       │
+│ Tempo ↓2 · 1 · ↑1   RPE 8   Pause 2 min    │
+│ Letztes Mal (W6 · 19.12.) 10 Wdh. · 50 kg 💪│  mit Kommentar; darunter ggf. „Heute …“
+│ Historie                                   │
+│ Zweck, Ablaufschritte, Hinweis (ganz)      │
+│ [          Leistung eintragen            ] │
+└────────────────────────────────────────────┘
+```
+
+- **Anweisungen:** alle Planangaben der Übung vollständig, dazu die Leistung vom letzten Training
+  („noch kein Eintrag“, wenn es keine gibt) und, sobald erfasst, die heutige. „Historie“ öffnet die
+  gleichnamige Ansicht; sichtbar, sobald es einen Eintrag gibt.
+- **Leistung eintragen** (mit heutigem Eintrag „Leistung ändern“) zeigt dieselben Angaben
+  verkleinert oben und darunter den Protokollbereich (siehe dort). „‹“ führt zurück zu den großen
+  Anweisungen.
+- **Weiter →** im Protokollbereich (und beim Aufwärmen) führt zu den Anweisungen der nächsten Übung,
+  auch ohne Eintrag. Bei der letzten Übung heißt der Knopf „Training abschließen ✓“ und führt zur
+  Übersicht.
+- **Kopf:** „✕“ zurück zur Übersicht (gleiche Scrollposition), „!“ öffnet die Sicherheitsregeln als
+  Fenster, „‹“/„›“ eine Seite zurück bzw. weiter ohne Eingabe.
+- **Fortsetzen:** Ist heute ein Teil der Übungen erfasst, heißt der Knopf in der Übersicht „Training
+  fortsetzen“ und beginnt bei der ersten offenen Übung; sind alle erfasst, wieder „Training starten“.
+- **Schriftgröße:** Name und Vorgabe sind immer deutlich größer als Zweck, Ablauf und Hinweis; die
+  kleinste Schrift ist 0,85 rem. Passt ein Text selbst damit nicht (sehr kleine Bildschirme,
+  Querformat), scrollt nur der Textbereich; abgeschnitten wird nichts. Reicht der Platz in der
+  Eingabe auch dafür nicht, scrollt die Seite der Übung.
+
 ## Protokollbereich
 
-Antippen der Kachel (oder des Nummernfelds, auch per Tastatur) öffnet bzw. schließt den Bereich
-unter den Planangaben. Höchstens einer ist offen; beim ersten Laden des Tages und nach einem
-Wechsel der Einheit sind alle geschlossen, ein Phasenwechsel lässt ihn offen.
+Unterer Teil der Eingabe im Trainingsmodus.
 
 ```text
 │ ─────────────────────────────────────────── │
-│ Historie                                    │  Link, sobald es einen Eintrag gibt
 │ Wdh./Satz · Soll 8 · Ist 8  Gewicht (kg)    │  Wdh. links, anderer Wert rechts (ab 360 px)
 │ [ − ]   8   [ + ]       [ − ]  80   [ + ]   │
 │ Power                                       │
@@ -154,14 +190,13 @@ Wechsel der Einheit sind alle geschlossen, ein Phasenwechsel lässt ihn offen.
 
 | Element | Verhalten |
 |---|---|
-| Historie | öffnet die Ansicht „Historie“ der Übung (siehe dort); nur sichtbar, wenn es einen Eintrag gibt (heute oder früher). Die Werte des letzten Trainings stehen nur hinter Name und Zweck. |
 | Werte | Felder je nach Übung (siehe unten), vorbelegt mit dem heutigen, sonst dem letzten Wert. −/+ speichert sofort (Gewicht in Schritten laut Plan, Standard 2,5 kg; Zeit in 5 s, erstes „+“ in leerem Feld = 30 s; Wdh. in Schritten von 1, nicht unter 1); Tastatureingabe speichert beim Verlassen bzw. mit Enter. Ungültig: Feld markiert, Meldung, nichts gespeichert. Gespeichert wird mit der heutigen Power, sonst ok. |
 | Wdh./Satz | Ganzzahl 1–100, leer = nicht erfasst. Vorbelegung: Gibt es heute schon einen Eintrag, nur aus ihm – hat er keine Wdh., bleibt das Feld leer (wie beim Gewicht). Ohne heutigen Eintrag: Wdh. des jüngsten Eintrags mit Wdh.; gibt es keinen, die untere Soll-Grenze der gewählten Phase, ohne Soll leer. „+“ in leerem Feld = untere Soll-Grenze, ohne Soll 1. Beschriftung „Wdh./Satz · Soll 10–12“, nach dem Speichern „· Ist 10“; ohne ableitbaren Sollwert nur „Wdh./Satz“. Keine Bewertung, kein Lastvorschlag. |
 | Anordnung | Ab 360 px Breite stehen Wdh. (links) und das andere Wertfeld (Gewicht, Zusatzlast oder Zeit; rechts) in einer Zeile, darunter ggf. weitere Felder; unter 360 px alle untereinander, Wdh. zuerst. |
 | Power | drei Knöpfe schwach · ok · stark. Ein Antippen wählt die Stufe und speichert den ganzen sichtbaren Stand – auch „ok“ und auch unveränderte Werte vom letzten Mal. Die gespeicherte Stufe ist gefüllt (gedrückt); ohne heutigen Eintrag ist keine gewählt und „ok“ als Vorschlag gestrichelt. |
 | Kommentar | höchstens 200 Zeichen, speichert beim Verlassen bzw. Enter; ein leerer Kommentar allein legt keinen Eintrag an |
-| Eintrag löschen | nur bei heutigem Eintrag, ohne Rückfrage; danach zeigt die Karte wieder das letzte Training, und unten erscheint 6 s lang „Eintrag gelöscht · Rückgängig“ (stellt den Eintrag unverändert wieder her). Verfällt auch beim nächsten Speichern und beim Wechsel von Einheit oder Phase. |
-| Weiter → | schließt den Bereich und öffnet die nächste noch nicht erfasste Übung (nach der aktuellen, dann von vorn) und scrollt zu ihr; gibt es keine, wird nur geschlossen |
+| Eintrag löschen | nur bei heutigem Eintrag, ohne Rückfrage; danach sind die Felder wieder mit dem letzten Training vorbelegt, und unter dem Kopf erscheint 6 s lang „Eintrag gelöscht · Rückgängig“ (stellt den Eintrag unverändert wieder her). Verfällt auch beim nächsten Speichern und beim Wechsel der Seite. |
+| Weiter → | nächste Übung in Planreihenfolge (siehe „Trainingsmodus“); solange ein Feld ungültig ist, bleibt die Seite stehen |
 
 Bedienelemente im Bereich sind mindestens 48 px hoch.
 
@@ -171,8 +206,9 @@ Bedienelemente im Bereich sind mindestens 48 px hoch.
 - **Sollwert der Wdh.** wird aus der Vorgabe der gewählten Phase abgeleitet (Regel:
   [docs/datenformate.md](docs/datenformate.md), A5). Beispiele: „3×10–12“ → 10–12,
   „4×3–5 mit Zusatzlast“ → 3–5, „3×15–20 s + 3 Wdh./Seite“ → 3; ohne ableitbaren Wert kein Soll.
-- Speichern aktualisiert Angaben hinter Name/Zweck, Kennzeichen, Zähler, „nächste Übung“ und
-  Status, ohne den Bereich neu aufzubauen (Fokus bleibt).
+- Speichern aktualisiert „Heute“ und Status sowie die Karte in der Übersicht, ohne den Bereich neu
+  aufzubauen (Fokus bleibt); „✓ Heute erfasst“ leuchtet kurz auf (ohne Animation bei reduzierter
+  Bewegung).
 
 | Art der Übung | Beispiele | Felder |
 |---|---|---|
@@ -192,7 +228,7 @@ RPE-Skala.
 
 ## Historie
 
-Fenster über der Seite, geöffnet mit „Historie“ im Protokollbereich, geschlossen mit „✕“, Escape
+Fenster über der Seite, geöffnet mit „Historie“ im Trainingsmodus, geschlossen mit „✕“, Escape
 oder Antippen daneben. Es zeigt die Leistung einer Übung in allen gespeicherten Trainings (auch aus
 anderen Einheiten, einschließlich heute), damit sich die Intensität für das aktuelle Training
 ableiten lässt. Es ändert nichts am Protokoll und macht keinen Lastvorschlag.
@@ -216,7 +252,7 @@ ableiten lässt. Es ändert nichts am Protokoll und macht keinen Lastvorschlag.
 
 ## Meldungen
 
-Über der Übungsliste (bleibt beim Scrollen sichtbar): ungültige Zahl; Speichern fehlgeschlagen;
+Über der Übungsliste (bleibt beim Scrollen sichtbar) und im Trainingsmodus unter dem Kopf: ungültige Zahl; Speichern fehlgeschlagen;
 Protokoll aus neuerer App-Version bzw. Speicher nicht verfügbar (dann wird nichts gespeichert, der
 Plan funktioniert weiter); unlesbares Protokoll beiseitegelegt. Ist der gespeicherte Plan beim
 Start unlesbar oder besteht er die Prüfung nicht, erscheint die Ladeansicht mit einer Meldung, die
@@ -250,7 +286,7 @@ des Plans. Inhalt: Titel und Stand (`created`), „geladen am TT.MM.JJJJ“, Kn�
 - **Laden:** Der Plan wird unverändert auf dem Gerät gespeichert und gilt sofort; ein bisher
   geltender Plan wird als vorheriger Plan beiseitegelegt – genau eine Stufe. Meldung „Plan „Titel“
   geladen.“ Danach: Woche wie unter „Woche und Phase“, Phase der Woche gewählt, gewählte Einheit
-  bleibt, wenn es sie gibt (sonst heutige bzw. nächste), kein Protokollbereich offen, Aufwärmen
+  bleibt, wenn es sie gibt (sonst heutige bzw. nächste), Übersicht, Aufwärmen
   offen; Kopf, Leisten, Karten und alle Infokarten (auch „Sicherheit zuerst“) zeigen den neuen
   Plan. Protokolleinträge bleiben unverändert.
 - **Vorherigen Plan wiederherstellen** „Titel“ (nur sichtbar, wenn ein vorheriger Plan existiert):

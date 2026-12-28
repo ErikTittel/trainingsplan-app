@@ -5,18 +5,21 @@ import { makeElement } from "./dom.js";
 import { describeAthlete, phaseWeeks } from "./format.js";
 
 const elements = {
-  safetyRules: document.querySelector("#safety-rules"),
+  // Infokarte und Fenster im Trainingsmodus
+  safetyRules: document.querySelectorAll("#safety-rules, #safety-rules-training"),
   planDetails: document.querySelector("#plan-details")
 };
 
 export function renderSafetyRules(rules) {
-  elements.safetyRules.replaceChildren(...rules.map((rule) => {
-    const section = makeElement("section", "rule");
-    section.append(makeElement("h3", "", rule.title));
-    if (rule.text) section.append(makeElement("p", "", rule.text));
-    if (rule.subItems.length) section.append(makeList(rule.subItems));
-    return section;
-  }));
+  for (const container of elements.safetyRules) {
+    container.replaceChildren(...rules.map((rule) => {
+      const section = makeElement("section", "rule");
+      section.append(makeElement("h3", "", rule.title));
+      if (rule.text) section.append(makeElement("p", "", rule.text));
+      if (rule.subItems.length) section.append(makeList(rule.subItems));
+      return section;
+    }));
+  }
 }
 
 // Vollständiger übergreifender Plan (Lesefassung): Grundidee, Annahmen, Wochenverteilung, Phasen,

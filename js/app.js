@@ -14,11 +14,13 @@ import {
   describePlanChange, describePlanLine, describeWeek, formatLoadedDate, phaseLabel, weekButtonLabels
 } from "./format.js";
 import {
-  findCard, focusWeekButton, hideUndo, renderDayNavigation, renderLegend, renderPhaseNavigation,
-  renderProgress, renderWeekControl, renderWorkout, setupWarmup, showUndo
+  findCard, focusTrainingStart, focusWeekButton, hideUndo, renderDayNavigation, renderLegend, renderPhaseNavigation,
+  renderProgress, renderWeekControl, renderWorkout, setupTrainingStart, setupWarmup, showUndo
 } from "./ui-workout.js";
-import { flashSaved, renderExerciseCard, updateCardSummary } from "./ui-exercise.js";
-import { panelId, renderLogPanel } from "./ui-log-panel.js";
+import { renderExerciseCard, updateCardSummary } from "./ui-exercise.js";
+import {
+  hideTraining, setupTraining, showExercisePage, showWarmupPage, updateExercisePage
+} from "./ui-training.js";
 import { summarizePerformance } from "./performance.js";
 import { openHistory } from "./ui-history.js";
 import { renderPlanDetails, renderSafetyRules } from "./ui-info.js";
@@ -41,20 +43,22 @@ const PLAN_NOT_SAVED_TEXT = "Plan nur bis zum Schließen der App geladen – auf
 
 const elements = {
   title: document.querySelector("#plan-title"),
-  logMessage: document.querySelector("#log-message"),
+  // Meldungszeile über der Übungsliste und im Trainingsmodus
+  logMessages: document.querySelectorAll("#log-message, #training-message"),
   error: document.querySelector("#load-error")
 };
 
 // Zustand der App. Dauerhaft gespeichert werden das Protokoll (state.log) und der geladene Plan
 // (state.planRecord, state.previousRecord); der Anzeigezustand
-// (Einheit, Phase, offene Übung, Aufwärmen, Scrollposition) wird nur für denselben Tag gemerkt.
+// (Einheit, Phase, Seite im Trainingsmodus, Aufwärmen, Scrollposition) wird nur für denselben Tag gemerkt.
 const state = {
   plan: null,            // Plan-Modell aus plan.js (null = kein gültiger Plan geladen: Ladeansicht)
   planRecord: null,      // geltender Plan als gespeicherter Eintrag { loadedAt, plan: Inhalt der Plandatei }
   previousRecord: null,  // vorheriger Plan (gleiche Form) oder null
   workoutId: null,       // gewählte Einheit
   phaseId: null,         // gewählte Phase (für Vorgabe, Tempo, Ablauf)
-  openExerciseId: null,  // Übung mit offenem Protokollbereich – höchstens eine
+  training: null,        // Trainingsmodus: { exerciseId (null = Aufwärmen), entry: Eingabe offen? }; null = Übersicht
+  overviewScrollY: 0,    // Scrollposition der Übersicht, solange der Trainingsmodus sie verdeckt
   warmupOpen: true,      // Aufwärmblock aufgeklappt?
   log: emptyLog(),       // Trainingsprotokoll
   guide: null,           // Text von plan-anleitung.md für „Für KI kopieren“ (null = noch nicht geladen)
@@ -79,6 +83,8 @@ function start() {
       state.warmupOpen = open;
       saveView();
     });
+    setupTrainingStart(startTraining);
+    setupTraining({ onClose: closeTraining, onBack: trainingBack, onForward: trainingForward });
     setupBackup({ onExport: exportBackup, onImport: importBackup });
     setupAiCopy({ onCopy: copyForAi, onCreate: copyForNewPlan });
     setupPlanLoad({ onFile: loadPlanFile, onRestorePrevious: restorePreviousPlan });
@@ -161,6 +167,8 @@ function announcePlan(text) {
 
 // Ladeansicht: kein Plan. Das Protokoll bleibt unangetastet (auch kein Startwert der Woche).
 function showEmptyView(message) {
+  state.training = null;
+  hideTraining();
   elements.title.textContent = APP_NAME;
   showPlanMode(false);
   showPlanInfo();
@@ -173,8 +181,8 @@ function showEmptyView(message) {
 }
 
 // Einheitenansicht mit dem geltenden Plan. Gewählt sind die Phase der eingestellten Woche und die
-// bisher gewählte Einheit (gibt es sie nicht: die heutige bzw. nächste); kein Protokollbereich ist
-// offen, das Aufwärmen ist offen. Mit restore wird zusätzlich der Anzeigezustand desselben Tages
+// bisher gewählte Einheit (gibt es sie nicht: die heutige bzw. nächste); die Übersicht ist zu
+// sehen, das Aufwärmen ist offen. Mit restore wird zusätzlich der Anzeigezustand desselben Tages
 // übernommen (nur beim Start).
 function showPlan({ restore = false } = {}) {
   const { plan } = state;
@@ -189,9 +197,9 @@ function showPlan({ restore = false } = {}) {
   if (!plan.workouts.some((workout) => workout.id === state.workoutId)) {
     state.workoutId = nextWorkout(plan.workouts).id;
   }
-  state.openExerciseId = null;
+  state.training = null;
   state.warmupOpen = true;
-  const restored = restore ? restoreView() : null;
+  const restored = restore ? restoreView() : false;
 
   showPlanMode(true);
   showWeek();
@@ -202,8 +210,9 @@ function showPlan({ restore = false } = {}) {
   renderPlanDetails(plan);
   showPlanInfo();
   showBackup();
-  if (restored) requestAnimationFrame(() => window.scrollTo(0, restored.scrollY));
-  else saveView();
+  showTraining();
+  if (!restored) saveView();
+  else if (!state.training) requestAnimationFrame(() => window.scrollTo(0, state.overviewScrollY));
 }
 
 // ---------------------------------------------------------------------------
@@ -211,22 +220,24 @@ function showPlan({ restore = false } = {}) {
 // ---------------------------------------------------------------------------
 
 // Übernimmt den gemerkten Zustand, wenn er von heute ist und die IDs im Plan noch existieren.
-// Gibt ihn zurück (für die Scrollposition) oder null.
+// Ergebnis: true, wenn etwas übernommen wurde.
 function restoreView() {
   const view = loadViewState();
-  if (!view || view.date !== localDate()) return null;
+  if (!view || view.date !== localDate()) return false;
   const { plan } = state;
   const workout = plan.workouts.find((item) => item.id === view.workoutId);
   if (workout) {
     state.workoutId = workout.id;
-    if (workout.exercises.some((exercise) => exercise.id === view.openExerciseId)) {
-      state.openExerciseId = view.openExerciseId;
+    const exerciseId = view.training?.exerciseId;
+    if (exerciseId === null || workout.exercises.some((exercise) => exercise.id === exerciseId)) {
+      state.training = { exerciseId, entry: exerciseId !== null && view.training.entry === true };
     }
   }
   if (plan.phases.some((phase) => phase.id === view.phaseId)) state.phaseId = view.phaseId;
   if (typeof view.warmupOpen === "boolean") state.warmupOpen = view.warmupOpen;
   history.scrollRestoration = "manual";
-  return { scrollY: Number.isFinite(view.scrollY) ? view.scrollY : 0 };
+  state.overviewScrollY = Number.isFinite(view.scrollY) ? view.scrollY : 0;
+  return true;
 }
 
 function saveView() {
@@ -235,9 +246,9 @@ function saveView() {
     date: localDate(),
     workoutId: state.workoutId,
     phaseId: state.phaseId,
-    openExerciseId: state.openExerciseId,
+    training: state.training,
     warmupOpen: state.warmupOpen,
-    scrollY: Math.round(window.scrollY)
+    scrollY: Math.round(state.training ? state.overviewScrollY : window.scrollY)
   });
 }
 
@@ -300,8 +311,8 @@ function showWeek() {
   }, changeWeek);
 }
 
-// „−“/„+“: Woche um eins zurück bzw. weiter. Die Phase der neuen Woche wird gewählt; offene Übung
-// und Aufwärmen bleiben wie beim Phasenwechsel. Kann nicht gespeichert werden, bleibt alles beim Alten.
+// „−“/„+“: Woche um eins zurück bzw. weiter. Die Phase der neuen Woche wird gewählt; das
+// Aufwärmen bleibt wie beim Phasenwechsel. Kann nicht gespeichert werden, bleibt alles beim Alten.
 function changeWeek(delta) {
   if (!ensureWritable()) return;
   const { plan } = state;
@@ -325,7 +336,6 @@ function showDayNavigation() {
   renderDayNavigation(state.plan.workouts, state.workoutId, (workoutId) => {
     cancelUndo();
     state.workoutId = workoutId;
-    state.openExerciseId = null;
     state.warmupOpen = true;
     showDayNavigation();
     showWorkout();
@@ -348,17 +358,8 @@ function showWorkout() {
   const workout = currentWorkout();
   const cards = workout.exercises.map((exercise) => renderExerciseCard(exercise, {
     phaseId: state.phaseId,
-    isOpen: state.openExerciseId === exercise.id,
     info: exerciseLog(workout, exercise),
-    totalWeeks: state.plan.totalWeeks,
-    onToggle: () => toggleExercise(exercise),
-    renderPanel: () => renderLogPanel(exercise, exerciseLog(workout, exercise), {
-      save: (raw) => saveEntry(workout, exercise, raw),
-      remove: () => deleteEntry(workout, exercise),
-      hasTodayEntry: () => Boolean(todaySession(workout)?.entries[exercise.id]),
-      next: () => openNextExercise(workout, exercise),
-      showHistory: () => showHistory(exercise)
-    })
+    totalWeeks: state.plan.totalWeeks
   }));
   renderWorkout(workout, state.plan.workouts, cards, state.warmupOpen);
   showProgress(workout);
@@ -380,46 +381,99 @@ function showProgress(workout) {
   renderProgress(done.length, workout.exercises.length, next?.id ?? null);
 }
 
-// Öffnet bzw. schließt den Protokollbereich einer Übung (höchstens einer ist offen).
-function toggleExercise(exercise) {
-  state.openExerciseId = state.openExerciseId === exercise.id ? null : exercise.id;
-  showWorkout();
-  focusToggle(exercise);
-  const panel = document.getElementById(panelId(exercise.id));
-  if (panel) panel.scrollIntoView({ block: "nearest" });
-  saveView();
-}
+// ---------------------------------------------------------------------------
+// Trainingsmodus
+// ---------------------------------------------------------------------------
 
-// „Weiter →“: schließt den Bereich und öffnet die nächste noch nicht erfasste Übung – erst nach
-// der aktuellen, dann von vorn. Gibt es keine mehr, wird nur geschlossen.
-function openNextExercise(workout, exercise) {
+// „Training starten“ beginnt mit dem Aufwärmen. Ist heute schon ein Teil erfasst („Training
+// fortsetzen“), geht es mit der ersten offenen Übung weiter.
+function startTraining() {
+  const workout = currentWorkout();
   const entries = todaySession(workout)?.entries ?? {};
-  const list = workout.exercises;
-  const index = list.indexOf(exercise);
-  const next = [...list.slice(index + 1), ...list.slice(0, index)]
-    .find((candidate) => !entries[candidate.id]);
-  state.openExerciseId = next?.id ?? null;
-  showWorkout();
-  const target = next ?? exercise;
-  const card = findCard(target.id);
-  if (card) card.scrollIntoView({ block: next ? "start" : "nearest" });
-  focusToggle(target);
+  const started = workout.exercises.some((exercise) => entries[exercise.id]);
+  const open = workout.exercises.find((exercise) => !entries[exercise.id]);
+  state.overviewScrollY = window.scrollY;
+  goToPage(started && open ? open.id : null);
+}
+
+function closeTraining() {
+  cancelUndo();
+  state.training = null;
+  hideTraining();
+  window.scrollTo(0, state.overviewScrollY);
+  focusTrainingStart();
   saveView();
 }
 
-function focusToggle(exercise) {
-  const toggle = document.querySelector(`[aria-controls="${panelId(exercise.id)}"]`);
-  if (toggle) toggle.focus({ preventScroll: true });
+// Wechselt im Trainingsmodus die Seite (exerciseId null = Aufwärmen; entry = Eingabe offen).
+function goToPage(exerciseId, entry = false) {
+  cancelUndo();
+  state.training = { exerciseId, entry };
+  showTraining();
+  saveView();
 }
+
+// Position der gezeigten Übung in der Einheit (−1 = Aufwärmen)
+function trainingIndex() {
+  return currentWorkout().exercises.findIndex((exercise) => exercise.id === state.training.exerciseId);
+}
+
+// „‹“: aus der Eingabe zurück zu den Anweisungen derselben Übung, sonst eine Seite zurück.
+function trainingBack() {
+  const { exerciseId, entry } = state.training;
+  goToPage(entry ? exerciseId : currentWorkout().exercises[trainingIndex() - 1]?.id ?? null);
+}
+
+// „›“ und „Weiter →“: nächste Übung in Planreihenfolge; nach der letzten endet der Trainingsmodus.
+function trainingForward() {
+  const next = currentWorkout().exercises[trainingIndex() + 1];
+  if (next) goToPage(next.id);
+  else closeTraining();
+}
+
+// Zeichnet die Seite des Trainingsmodus neu (ohne Trainingsmodus: Übersicht).
+function showTraining() {
+  if (!state.training) {
+    hideTraining();
+    return;
+  }
+  const workout = currentWorkout();
+  const index = trainingIndex();
+  if (index < 0) {
+    showWarmupPage(workout.warmup, { next: trainingForward });
+    return;
+  }
+  const exercise = workout.exercises[index];
+  showExercisePage({
+    exercise,
+    index,
+    phaseId: state.phaseId,
+    total: workout.exercises.length,
+    entry: state.training.entry,
+    info: exerciseLog(workout, exercise),
+    totalWeeks: state.plan.totalWeeks
+  }, {
+    save: (raw) => saveEntry(workout, exercise, raw),
+    remove: () => deleteEntry(workout, exercise),
+    hasTodayEntry: () => Boolean(todaySession(workout)?.entries[exercise.id]),
+    next: trainingForward,
+    openEntry: () => goToPage(exercise.id, true),
+    showHistory: () => showHistory(exercise)
+  });
+}
+
+// ---------------------------------------------------------------------------
 
 function showBackup() {
   renderBackup(state.log, state.logWritable, state.plan ? state.plan.title : null);
 }
 
-// Zeigt eine Meldung über der Übungsliste. Leerer Text blendet sie aus.
+// Zeigt eine Meldung über der Übungsliste bzw. im Trainingsmodus. Leerer Text blendet sie aus.
 function showLogMessage(text) {
-  elements.logMessage.textContent = text;
-  elements.logMessage.hidden = !text;
+  for (const element of elements.logMessages) {
+    element.textContent = text;
+    element.hidden = !text;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -445,6 +499,7 @@ function todaySession(workout, create = false) {
 
 // Protokollstand einer Übung für die Anzeige:
 //   today    – Eintrag im aktuellen Training (oder null)
+//   previous – jüngster Eintrag { session, entry } vor dem aktuellen Training (oder null)
 //   latest   – jüngster Eintrag { session, entry }: heute, sonst letztes Training (oder null)
 //   reps     – Wdh. zur Vorbelegung: besteht heute ein Eintrag, dessen Wdh. (ggf. leer); sonst die des
 //              jüngsten Eintrags mit Wdh. (oder undefined)
@@ -454,6 +509,7 @@ function exerciseLog(workout, exercise) {
   const today = session?.entries[exercise.id] ?? null;
   return {
     today,
+    previous: exerciseHistory(state.log, exercise.id).filter((item) => item.session !== session).at(-1) ?? null,
     reps: today ? today.reps : lastEntry(state.log, exercise.id, "reps")?.entry.reps,
     phaseTarget: exercise.phaseProgression[state.phaseId],
     latest: today ? { session, entry: today } : lastEntry(state.log, exercise.id)
@@ -491,11 +547,9 @@ function saveEntry(workout, exercise, raw) {
   setEntry(state.log, todaySession(workout, true), exercise.id, raw, target);
   if (!commitLog()) return "failed";
   cancelUndo();
-  const card = findCard(exercise.id);
-  if (card) {
-    updateCardSummary(card, exercise, exerciseLog(workout, exercise), state.plan.totalWeeks);
-    flashSaved(card);
-  }
+  const info = exerciseLog(workout, exercise);
+  updateCardSummary(findCard(exercise.id), exercise, info, state.plan.totalWeeks);
+  updateExercisePage(exercise, info, state.plan.totalWeeks, () => showHistory(exercise));
   showProgress(workout);
   return "saved";
 }
@@ -507,15 +561,13 @@ function deleteEntry(workout, exercise) {
   const entry = session?.entries[exercise.id];
   if (!entry || !removeEntry(state.log, session, exercise.id) || !commitLog()) return;
   showWorkout();
-  focusToggle(exercise);
+  showTraining();
   offerUndo(() => {
     if (!ensureWritable()) return;
     restoreEntry(state.log, session, exercise.id, entry);
     if (!commitLog()) return;
-    if (state.workoutId !== workout.id) return;
     showWorkout();
-    const card = findCard(exercise.id);
-    if (card) flashSaved(card);
+    showTraining();
   });
 }
 
@@ -528,7 +580,7 @@ function offerUndo(onUndo) {
   });
 }
 
-// „Rückgängig“ verfällt: nach Ablauf, beim nächsten Speichern, beim Wechsel von Einheit/Phase.
+// „Rückgängig“ verfällt: nach Ablauf, beim nächsten Speichern, beim Wechsel der Einheit, Phase oder Seite.
 function cancelUndo() {
   clearTimeout(state.undoTimer);
   state.undoTimer = null;

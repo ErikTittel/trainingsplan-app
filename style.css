@@ -1,6 +1,7 @@
 /* Aufbau: 1 Farben · 2 Grundlagen · 3 Seitenaufbau · 4 Tag- und Phasenwahl, Aufwärmen ·
    5 Übungskarten · 6 Protokollbereich · 7 Infokarten und Sicherung · 8 Meldungen und Rückgängig ·
-   9 Historie · 10 Anpassungen je Gerät.
+   9 Historie · 10 Trainingsmodus ·
+   11 Anpassungen je Gerät.
    Farben nur über die Variablen in :root – so gelten sie automatisch auch im Dark Mode.
    Touch-Flächen mindestens 44 × 44 px (im Protokollbereich mindestens 48 px hoch).
    Dauerhaft sichtbare Texte mindestens 0.85rem (Lesbarkeit auf Armlänge). */
@@ -338,7 +339,7 @@ input:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 12px;
+  margin-top: 10px;
 }
 
 /* Phasenleiste: bis zu vier Knöpfe in einer Zeile, „Phase 1  W1–4“ */
@@ -398,14 +399,11 @@ input:focus-visible {
   box-shadow: var(--shadow);
 }
 
-/* Die ganze Kachel öffnet den Protokollbereich; er bricht als volle Zeile unter die Angaben um. */
 .exercise-card {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   padding: 13px 15px;
-  cursor: pointer;
-  scroll-margin-top: 12px; /* „Weiter →“ scrollt die Karte nicht ganz an den Rand */
 }
 
 /* Heute erfasst: Nummernfeld gefüllt, Rand in Akzentfarbe – gleiche Höhe. */
@@ -422,6 +420,10 @@ input:focus-visible {
 .exercise-card.is-next {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent), var(--shadow);
+}
+
+.exercise-number {
+  position: relative; /* Bezug für ✓ darunter (.log-state) */
 }
 
 .exercise-number,
@@ -546,61 +548,22 @@ input:focus-visible {
   font-style: italic;
 }
 
-/* Das Nummernfeld ist der Schalter für den Protokollbereich. Sichtbar bleibt es 38 × 38 px,
-   die Touch-Fläche wird über ::after auf 44 × 44 px erweitert. */
-.log-toggle {
-  position: relative;
-  padding: 0;
-  border: 0;
-  font-family: inherit;
-  line-height: 1;
-  cursor: pointer;
-  touch-action: manipulation;
-  appearance: none;
-  -webkit-appearance: none;
-}
-
-.log-toggle::after {
-  position: absolute;
-  inset: -3px -3px -22px;
-  content: "";
-}
-
-.log-toggle[aria-expanded="true"] {
-  background: var(--accent);
-  color: var(--accent-contrast);
-}
-
-/* Kennzeichen unter dem Nummernfeld (+ / ✓) – absolut positioniert, verändert das Layout nicht. */
+/* Kennzeichen unter dem Nummernfeld (✓ = heute erfasst) – absolut positioniert, verändert das Layout nicht. */
 .log-state {
   position: absolute;
   top: calc(100% + 4px);
   left: 50%;
   transform: translateX(-50%);
-  color: var(--muted);
+  color: var(--accent);
   font-size: 0.85rem;
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;
 }
 
-.log-state-done {
-  color: var(--accent);
-}
-
-/* Bestätigung nach dem Speichern: das ✓ leuchtet kurz auf. */
-.just-saved .log-state {
-  animation: saved-pop 650ms ease-out;
-}
-
+/* Bestätigung nach dem Speichern: „✓ Heute erfasst“ leuchtet kurz auf. */
 .just-saved .log-status-text {
   animation: saved-fade 900ms ease-out;
-}
-
-@keyframes saved-pop {
-  0% { transform: translateX(-50%) scale(1); }
-  35% { transform: translateX(-50%) scale(1.9); }
-  100% { transform: translateX(-50%) scale(1); }
 }
 
 @keyframes saved-fade {
@@ -612,16 +575,10 @@ input:focus-visible {
 
 .log-panel {
   display: grid;
-  flex: 0 0 100%;
   gap: 10px;
   min-width: 0;
   padding-top: 11px;
   border-top: 1px solid var(--line);
-}
-
-/* Im offenen Protokollbereich gilt der Zeiger der Bedienelemente, nicht der Kachel. */
-.exercise-card .log-panel {
-  cursor: auto;
 }
 
 /* „Historie“ sieht aus wie ein Link, öffnet aber ein Fenster (deshalb ein Knopf). */
@@ -1284,7 +1241,231 @@ details[open] > summary .chevron {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- 10 Anpassungen je Gerät ---------- */
+/* ---------- 10 Trainingsmodus ---------- */
+
+/* Eine Seite je Übung, bildschirmfüllend und ohne Scrollen. Kopf und Bedienung haben feste Höhe,
+   der Textbereich füllt den Rest; ui-training.js wählt dafür --main-size und --detail-size. */
+.is-training {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.training {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  overflow-y: auto; /* nur nötig, wenn die Eingabe auf sehr kleinen Bildschirmen nicht passt */
+  overscroll-behavior: none;
+  background: var(--bg);
+}
+
+.training > * {
+  flex: none;
+  width: 100%;
+  max-width: 680px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.training-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.training-nav {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.4rem;
+  font-weight: 750;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#training-back,
+#training-forward {
+  font-size: 2.1rem;
+}
+
+.training-nav:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.training-safety {
+  border-color: var(--warning);
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.training-position {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 850;
+  text-align: center;
+}
+
+.training .log-message {
+  position: static;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.training > .training-text {
+  flex: 1 0 0;
+  min-height: 120px;
+  overflow: hidden;
+  font-size: var(--detail-size, 1rem);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.training > .training-text.is-too-long {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.training-title {
+  font-size: var(--main-size, 1.5rem);
+  font-weight: 850;
+  line-height: 1.12;
+}
+
+.training-title:focus {
+  outline: none;
+}
+
+.training-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1em 0.8em;
+  margin-top: 0.35em;
+  font-size: calc(var(--main-size, 1.5rem) * 0.72);
+  line-height: 1.25;
+}
+
+.training-target {
+  flex: 0 1 100%;
+  color: var(--accent);
+  font-size: 1.6em;
+  font-weight: 850;
+  line-height: 1.1;
+}
+
+.training-metric {
+  font-weight: 800;
+}
+
+.training-metric small,
+.training-result small {
+  color: var(--muted);
+  font-size: max(0.7em, 0.85rem);
+  font-weight: 700;
+}
+
+.training-performance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin-top: 0.5em;
+  padding: 0.35em 0.6em;
+  border: 1px solid var(--accent-line);
+  border-radius: 14px;
+  background: var(--accent-soft);
+}
+
+.training-result {
+  margin: 0;
+  font-size: calc(var(--main-size, 1.5rem) * 0.72);
+  line-height: 1.2;
+}
+
+/* Werte rutschen als Ganzes in die nächste Zeile, statt zwischen „10“ und „Wdh.“ umzubrechen. */
+.training-result strong {
+  display: inline-block;
+  font-weight: 850;
+}
+
+.training-result em {
+  font-size: max(0.75em, 0.85rem);
+}
+
+.training-performance .log-history {
+  margin: 0;
+  padding: 0;
+  font-size: max(1em, 0.95rem);
+}
+
+.training-purpose,
+.training-note,
+.training-instructions {
+  margin: 0.55em 0 0;
+}
+
+.training-purpose {
+  font-weight: 650;
+}
+
+.training-instructions,
+.training-warmup,
+.training-warmup ul {
+  padding-left: 1.3em;
+}
+
+.training-warmup {
+  margin: 0.5em 0 0;
+}
+
+.training-warmup li + li {
+  margin-top: 0.25em;
+}
+
+.training-warmup ul {
+  margin: 0.15em 0 0;
+}
+
+.training-button {
+  display: block;
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 1.3rem;
+  font-weight: 850;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.training-start {
+  margin-bottom: 12px;
+}
+
+/* Rückgängig oben über dem Text: unten läge es auf „Weiter →“. */
+.is-training .undo-bar {
+  top: calc(max(8px, env(safe-area-inset-top)) + 54px);
+  bottom: auto;
+}
+
+/* ---------- 11 Anpassungen je Gerät ---------- */
 
 @media (min-width: 600px) {
   .app-shell {
