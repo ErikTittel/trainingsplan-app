@@ -139,8 +139,9 @@ als Erstes beim Start, `style.css` blendet ihn erst nach 3 s ein, damit er nicht
 - Farben nur über die Variablen in `:root` (`style.css`), Dark Mode über
   `prefers-color-scheme`; Touch-Flächen mindestens 44 × 44 px; `[hidden]` blendet immer aus.
 - Bezeichner im Code englisch, Kommentare und Oberfläche deutsch.
-- Keine Frameworks, keine Paketabhängigkeiten, keine Tests-Toolchain (Verfassung I); geprüft
-  wird manuell nach [pruefung.md](pruefung.md).
+- Keine Frameworks, keine Paketabhängigkeiten (Verfassung I) – auch nicht für die Tests: `tests/`
+  nutzt nur Node-Bordmittel und einen installierten Browser, gehört nicht zur App und steht nicht in
+  `APP_SHELL`. Teststrategie und manuelle Prüfung: [pruefung.md](pruefung.md).
 
 ## Erweiterungen – wo ändere ich was?
 

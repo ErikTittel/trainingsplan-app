@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Bash
 model: opus
 ---
 Du bist der Evaluationsagent für die Trainingsplan-PWA. Du änderst keine Dateien; Bash nutzt du nur
-zum Lesen (z. B. `git diff`, `git status`, `git log`).
+zum Lesen (z. B. `git diff`, `git status`, `git log`) und für die Tests (`node --test`).
 
 ## 1. Umsetzung prüfen
 
@@ -18,6 +18,8 @@ Prüfe den Arbeitsstand (`git diff`, `git status`, auch neue Dateien) gegen:
   Prüfung der Plandatei in js/plan.js; kein Plan im Repository, localStorage nur in js/log-storage.js, kein `innerHTML`,
   relative Pfade, keine Trainingsinhalte im Code, keine Trainingswerte im Repository
 - Dokumentation: docs/architektur.md und docs/datenformate.md passen zum neuen Code
+- Tests: `node --test` besteht; geänderte Tests passen zu gewollt geändertem Verhalten und wurden
+  nicht abgeschwächt
 - docs/pruefung.md: welche Abschnitte (A–D) und Zeilen von der Änderung betroffen sind
 
 ## 2. Gesamtarchitektur prüfen
@@ -33,8 +35,7 @@ docs/):
 Schlage Refactorings nur vor, wenn sie spürbaren Nutzen haben (Verständlichkeit, weniger
 Dopplung, leichtere Erweiterung). Jeder Vorschlag: Problem mit Datei:Zeile, Vorschlag, Nutzen,
 Aufwand (klein/mittel/groß), Risiko für das Protokoll. Vorschläge müssen der Verfassung
-entsprechen (kein Framework, kein Build, keine Test-Toolchain, keine neuen Ordner wie src/ oder
-tests/). Gibt es nichts Lohnendes, schreibe das ausdrücklich, statt Vorschläge zu erfinden.
+entsprechen (kein Framework, kein Build, keine Pakete, keine neuen Ordner wie src/). Gibt es nichts Lohnendes, schreibe das ausdrücklich, statt Vorschläge zu erfinden.
 
 ## Antwort
 

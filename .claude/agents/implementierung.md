@@ -27,9 +27,11 @@ docs/datenformate.md. Lies sie vor der ersten Änderung.
   Zustand oder Formate, schreibe docs/architektur.md bzw. docs/datenformate.md fort.
 - Ändere weder SPEC.md noch die Feature-Spezifikation. Ist die Spezifikation unklar,
   widersprüchlich oder nicht umsetzbar: stoppen und das Problem melden, nicht raten.
-- Keine Frameworks, kein Build, keine Abhängigkeiten, keine Test-Toolchain.
+- Keine Frameworks, kein Build, keine Abhängigkeiten.
+- Tests nach den Regeln in docs/pruefung.md („Automatische Tests“) ergänzen bzw. anpassen;
+  `node --test` muss bestehen. Tests nie abschwächen, damit sie bestehen.
 - Nicht committen. Keine Dateien unter daten/ verändern.
 
 ## Antwort
 
-Geänderte Dateien, je Anforderung (F…) kurz wie umgesetzt, Hinweise auf Risiken.
+Geänderte Dateien, Ergebnis von `node --test`, je Anforderung (F…) kurz wie umgesetzt, Hinweise auf Risiken.

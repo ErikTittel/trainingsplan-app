@@ -12,7 +12,8 @@ Reines HTML, CSS und JavaScript: keine Frameworks, kein Build, keine Abhängigke
 python -m http.server 8000
 ```
 
-Dann `http://localhost:8000` öffnen. Über `file://` funktioniert die App nicht (Module werden per
+Dann `http://localhost:8000` öffnen. Automatische Tests: `node --test`
+([docs/pruefung.md](docs/pruefung.md)). Über `file://` funktioniert die App nicht (Module werden per
 HTTP geladen). Die App bringt keinen Plan mit: Jeder lädt seinen eigenen Plan als Datei mit „Plan
 laden“ (auf dem iPhone aus der Dateien-App); er bleibt auf dem Gerät. Wer noch keinen Plan hat,
 lässt ihn sich mit „Plan mit KI erstellen“ von einer KI erstellen. Veröffentlichen: Dateien auf ein statisches Hosting legen,
@@ -28,6 +29,7 @@ plan-anleitung.md     Regeln zum Bearbeiten des Plans, Aufträge an KI-Agenten (
 beispielplan.json     Beispielplan: Muster für Format und Aufbau (für die KI und als Prüfplan)
 sw.js                 Service Worker (Offline-Betrieb)
 manifest.webmanifest  PWA-Angaben, icons/ App-Symbole
+tests/                Automatische Tests (gehören nicht zur ausgelieferten App)
 docs/                 Verfassung und technische Dokumentation (docs/spezifikationen/: Feature-Spezifikationen als Arbeitsaufträge, nach Umsetzung nicht gepflegt)
 .claude/              Claude-Code-Agenten und /feature-Ablauf
 daten/                Plandateien und Leistungsdaten für KI-Agenten (eigenes privates Repository, hier ignoriert)

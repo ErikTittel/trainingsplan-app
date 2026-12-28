@@ -1,9 +1,43 @@
 # Prüfung vor dem Commit
 
-Es gibt keine automatisierten Tests (Verfassung I). Jede Änderung wird lokal im Browser geprüft;
-welche Abschnitte nötig sind, steht jeweils dabei.
+Zuerst die automatischen Tests, danach – je nach Änderung – die manuelle Prüfung im Browser; welche
+Abschnitte nötig sind, steht jeweils dabei.
 
-## Vorbereitung
+## Automatische Tests
+
+```
+node --test
+```
+
+Vor jedem Commit, im Projektordner. Die Tests sichern, dass die App nach einem Umbau dasselbe tut wie vorher.
+Nötig sind nur Node.js (ab Version 24) und ein installierter Chrome, Edge oder Chromium (wird
+gefunden; sonst Pfad in der Umgebungsvariable `BROWSER_PATH`) – keine Pakete, kein laufender Server.
+Einzelne Tests: `node --test --test-name-pattern="Sichern"`.
+
+| Ebene | Datei | Prüft | Ändert sich bei einem Refactoring |
+|---|---|---|---|
+| Fachlogik | `tests/fachlogik.test.js` | Regeln mit vielen Sonderfällen aus [datenformate.md](datenformate.md) (Prüfung der Plandatei, Sollwert, Leistungswert, Migration, Zusammenführen …) | höchstens die Importe |
+| Speicher | `tests/speicher.test.js` | kein Datenverlust bei defekten Daten, altem Format oder vollem Speicher | höchstens die Importe |
+| Ganze App | `tests/app.test.js` | Abläufe aus [SPEC.md](../SPEC.md) im echten Browser: Plan laden, trainieren, Woche, Sicherung, KI-Paket, offline; nebenbei Skriptfehler, fehlende Dateien, Anfragen an fremde Server | nichts |
+| Projektregeln | `tests/projekt.test.js` | `APP_SHELL` vollständig, `localStorage` nur in einem Modul, kein `innerHTML` | nichts |
+
+`tests/hilfen/` enthält den Testplan, die Bedienung der App aus Nutzersicht (`app.js`) und die
+Browser-Technik (`browser.js`).
+
+Damit die Tests wenig Pflege brauchen:
+
+- Schlägt nach einem Refactoring ein Test in `app.test.js` fehl, ist die App zu korrigieren, nicht der
+  Test. Tests ändern sich nur mit gewolltem Verhalten, also zusammen mit `SPEC.md` oder `datenformate.md`.
+- Browser-Tests finden alles über sichtbare Texte und Beschriftungen, nie über IDs oder CSS-Klassen.
+- Neue Funktion: ein Ablauf in `app.test.js`; Einzeltests in `fachlogik.test.js` nur für Regeln mit
+  Sonderfällen. Aussehen und kleine Textdetails nicht testen.
+- Behobener Fehler: ein Test, der ohne die Korrektur fehlschlägt.
+- Die Tests benutzen einen eigenen Testplan und nie Dateien aus `daten/`.
+
+Nicht abgedeckt und weiter manuell zu prüfen: Aussehen (Hell/Dunkel, Schriftgrößen), Safari auf dem
+iPhone, Teilen-Dialog, echte Zwischenablage und App-Updates.
+
+## Vorbereitung der manuellen Prüfung
 
 ```
 python -m http.server 8000

@@ -6,7 +6,7 @@ Hinweise für Claude Code in diesem Repository. Überblick und Dokumentenlandkar
 
 Mobile Trainingsplan-PWA (iPhone, im Fitnessstudio) für einen 12-Wochen-Plan mit lokalem
 Trainingsprotokoll. Reines HTML/CSS/JavaScript (ES-Module unter `js/`) – keine Frameworks, kein
-Build, keine Paketabhängigkeiten, keine CDN-Skripte, keine Test-Toolchain.
+Build, keine Paketabhängigkeiten, keine CDN-Skripte. Tests nur mit Node-Bordmitteln (`tests/`).
 
 Sprache: Oberfläche, Inhalte, Dokumentation, Commit-Nachrichten und Erklärungen an den Nutzer auf
 Deutsch; Erklärungen verständlich für Grundkenntnisse. Bezeichner im Code englisch.
@@ -17,7 +17,7 @@ Deutsch; Erklärungen verständlich für Grundkenntnisse. Bezeichner im Code eng
 - [SPEC.md](SPEC.md) – Oberfläche und Verhalten
 - [docs/architektur.md](docs/architektur.md) – Module, Zustand, Abhängigkeitsregeln, „wo ändere ich was?“
 - [docs/datenformate.md](docs/datenformate.md) – Plandatei, Protokoll, Migration, Sicherungsdatei
-- [docs/pruefung.md](docs/pruefung.md) – manuelle Prüfung vor dem Commit
+- [docs/pruefung.md](docs/pruefung.md) – automatische Tests und manuelle Prüfung vor dem Commit
 
 Ändert sich Verhalten, Aufbau oder Format, im selben Commit das zuständige Dokument nachziehen.
 
@@ -25,7 +25,11 @@ Deutsch; Erklärungen verständlich für Grundkenntnisse. Bezeichner im Code eng
 
 ```
 python -m http.server 8000
+node --test
 ```
+
+`node --test` vor jedem Commit. Bei einem Refactoring bleibt `tests/app.test.js` unverändert; Tests nur
+zusammen mit gewollt geändertem Verhalten anpassen.
 
 Nie über `file://`. Der Service Worker liefert cache-first aus – beim Testen DevTools „Update on
 reload“ nutzen. Prüfumfang je Art der Änderung: [docs/pruefung.md](docs/pruefung.md).
@@ -54,7 +58,7 @@ reload“ nutzen. Prüfumfang je Art der Änderung: [docs/pruefung.md](docs/prue
 ## Neue Funktionen
 
 Direkt umsetzen, ohne Spec Kit: vorher gegen die Verfassung prüfen, die bestehende Struktur
-beibehalten (`js/`, `docs/`; kein `src/`, kein `tests/`, kein Test-Framework), `CACHE_NAME`
+beibehalten (`js/`, `docs/`, `tests/`; kein `src/`, kein Test-Framework als Paket), `CACHE_NAME`
 hochzählen und den neuen Stand im selben Commit in `SPEC.md` und `docs/` übernehmen.
 
 Größere Funktionen mit `/feature <Wunsch>`: Agenten `spezifikation` → `implementierung` →
