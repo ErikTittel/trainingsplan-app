@@ -2,6 +2,9 @@
 	"folders": [
 		{
 			"path": "."
+		},
+		{
+			"path": "../trainingsplan-daten"
 		}
 	],
 	"settings": {}
