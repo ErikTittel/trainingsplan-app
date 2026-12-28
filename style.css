@@ -1,0 +1,1312 @@
+/* Aufbau: 1 Farben · 2 Grundlagen · 3 Seitenaufbau · 4 Tag- und Phasenwahl, Aufwärmen ·
+   5 Übungskarten · 6 Protokollbereich · 7 Infokarten und Sicherung · 8 Meldungen und Rückgängig ·
+   9 Historie · 10 Anpassungen je Gerät.
+   Farben nur über die Variablen in :root – so gelten sie automatisch auch im Dark Mode.
+   Touch-Flächen mindestens 44 × 44 px (im Protokollbereich mindestens 48 px hoch).
+   Dauerhaft sichtbare Texte mindestens 0.85rem (Lesbarkeit auf Armlänge). */
+
+/* ---------- 1 Farben ---------- */
+
+:root {
+  color-scheme: light dark;
+  --bg: #f2f5f1;
+  --surface: #ffffff;
+  --surface-raised: #f8faf7;
+  --text: #17211a;
+  --muted: #4f5d53;
+  --line: #dbe4da;
+  --accent: #187a4c;
+  --accent-contrast: #ffffff;
+  --accent-soft: #e4f4e9;
+  --accent-line: #8cc5a3;
+  --warning: #8b5312;
+  --warning-soft: #fff3dc;
+  --shadow: 0 8px 24px rgb(24 43 30 / 6%);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101511;
+    --surface: #1a211c;
+    --surface-raised: #202922;
+    --text: #edf4ee;
+    --muted: #b8c6bb;
+    --line: #344239;
+    --accent: #78d99b;
+    --accent-contrast: #102016;
+    --accent-soft: #203b2a;
+    --accent-line: #3f7a55;
+    --warning: #ffd38d;
+    --warning-soft: #3b2d19;
+    --shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  }
+}
+
+/* ---------- 2 Grundlagen ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+/* Ausgeblendete Elemente bleiben ausgeblendet, auch wenn eine Klasse display setzt. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 90% 0%, var(--accent-soft), transparent 36rem),
+    var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+button,
+summary {
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+summary {
+  list-style: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+h1,
+h2,
+h3,
+p {
+  overflow-wrap: anywhere;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.22rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* Sichtbarer Fokus für Tastaturbedienung */
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 3 Seitenaufbau ---------- */
+
+.app-shell {
+  width: min(100% - 28px, 680px);
+  margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) 0 max(96px, env(safe-area-inset-bottom));
+}
+
+/* Kopf: Woche und Phase sind die wichtigste Angabe, der Plantitel tritt zurück. */
+.app-header {
+  padding: 6px 4px 14px;
+}
+
+.app-header h1 {
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.plan-subtitle {
+  margin: 3px 0 0;
+  font-size: 1.4rem;
+  font-weight: 850;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* Wochensteuerung: „Woche 6 von 12“ groß, rechts daneben „−“ und „+“, darunter die Phase. */
+.week-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 3px;
+}
+
+.week-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.week-control .plan-subtitle {
+  margin: 0;
+}
+
+.week-phase {
+  margin: 2px 0 0;
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.week-button {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--accent-line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  touch-action: manipulation;
+}
+
+.week-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.week-button:disabled {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: default;
+  opacity: 0.55;
+}
+
+.exercise-section {
+  margin-top: 20px;
+}
+
+.notice-section {
+  display: grid;
+  gap: 11px;
+  margin-top: 22px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 2px 10px;
+}
+
+.count-badge {
+  display: inline-grid;
+  min-width: 56px;
+  min-height: 30px;
+  place-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ---------- 4 Tag- und Phasenwahl, Kopf der Einheit, Aufwärmen ---------- */
+
+/* Tages- und Phasenleiste: --columns setzt ui-workout.js nach der Zahl der Einheiten bzw. Phasen.
+   Jeder Knopf ist etwas schmaler als eine Spalte und wächst mit (flex-grow): So stehen genau
+   --columns Knöpfe in einer Zeile, und die Knöpfe der letzten Zeile füllen die Breite. */
+.day-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.day-button {
+  flex: 1 1 calc(100% / var(--columns, 3) - 10px);
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 3px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  touch-action: manipulation;
+}
+
+.day-button span {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.day-button strong {
+  display: block;
+  margin-top: 1px;
+  font-size: clamp(0.85rem, 3.6vw, 0.95rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+
+.day-button[aria-current="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.workout-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 2px 9px;
+}
+
+.workout-title {
+  font-size: 1.14rem;
+  font-weight: 800;
+}
+
+.today-label {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+/* Aufwärmen: aufklappbarer Block mit nummerierten Schritten */
+.warmup {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.warmup > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 15px;
+}
+
+.warmup-heading {
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+}
+
+.warmup-steps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0 15px 14px 38px;
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+.warmup-steps ul {
+  margin: 3px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+}
+
+.phase-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+/* Phasenleiste: bis zu vier Knöpfe in einer Zeile, „Phase 1  W1–4“ */
+.phase-button {
+  flex: 1 1 calc(100% / var(--columns, 3) - 7px);
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0 5px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  line-height: 1.2;
+  touch-action: manipulation;
+}
+
+.phase-button strong {
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.phase-button small {
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.phase-button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.phase-button[aria-pressed="true"] small {
+  color: inherit;
+}
+
+/* ---------- 5 Übungskarten ---------- */
+
+.exercise-list {
+  display: grid;
+  gap: 11px;
+}
+
+.exercise-card,
+.info-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+/* Die ganze Kachel öffnet den Protokollbereich; er bricht als volle Zeile unter die Angaben um. */
+.exercise-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 13px 15px;
+  cursor: pointer;
+  scroll-margin-top: 12px; /* „Weiter →“ scrollt die Karte nicht ganz an den Rand */
+}
+
+/* Heute erfasst: Nummernfeld gefüllt, Rand in Akzentfarbe – gleiche Höhe. */
+.exercise-card.is-done {
+  border-color: var(--accent-line);
+}
+
+.exercise-card.is-done .exercise-number {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* Nächste offene Übung: Ring per box-shadow, verändert die Höhe nicht. */
+.exercise-card.is-next {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), var(--shadow);
+}
+
+.exercise-number,
+.summary-icon {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 850;
+}
+
+.exercise-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.exercise-title {
+  display: block;
+  font-size: 1.02rem;
+  line-height: 1.28;
+  overflow-wrap: anywhere;
+}
+
+.metric-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-top: 5px;
+}
+
+.metric {
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.metric-main {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 850;
+  white-space: normal;
+}
+
+.exercise-purpose {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.instruction-list {
+  display: grid;
+  gap: 3px;
+  margin: 8px 0 0;
+  padding-left: 19px;
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+/* Hinweis unter den Ablaufschritten: eingeklappt eine Zeile, angetippt vollständig. */
+.instruction-note {
+  margin: 2px 0 0;
+}
+
+/* Die Touch-Fläche (summary, ≥ 44 px) trägt das Polster, der Text darin wird gekürzt. */
+.instruction-note > summary {
+  padding: 13px 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.instruction-note-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+.instruction-note[open] > summary {
+  padding-bottom: 4px;
+}
+
+.instruction-note[open] .instruction-note-text {
+  display: block;
+}
+
+.instruction-note-label {
+  margin-right: 6px;
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.instruction-note-label::after {
+  content: " ▸";
+}
+
+.instruction-note[open] .instruction-note-label::after {
+  content: " ▾";
+}
+
+/* Jüngster Protokolleintrag hinter dem Übungsnamen, Kommentar hinter dem Zweck */
+.exercise-log {
+  margin-left: 4px;
+  color: var(--accent);
+  font-size: 0.95rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.exercise-note {
+  margin-left: 2px;
+  color: var(--text);
+  font-style: italic;
+}
+
+/* Das Nummernfeld ist der Schalter für den Protokollbereich. Sichtbar bleibt es 38 × 38 px,
+   die Touch-Fläche wird über ::after auf 44 × 44 px erweitert. */
+.log-toggle {
+  position: relative;
+  padding: 0;
+  border: 0;
+  font-family: inherit;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.log-toggle::after {
+  position: absolute;
+  inset: -3px -3px -22px;
+  content: "";
+}
+
+.log-toggle[aria-expanded="true"] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* Kennzeichen unter dem Nummernfeld (+ / ✓) – absolut positioniert, verändert das Layout nicht. */
+.log-state {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.log-state-done {
+  color: var(--accent);
+}
+
+/* Bestätigung nach dem Speichern: das ✓ leuchtet kurz auf. */
+.just-saved .log-state {
+  animation: saved-pop 650ms ease-out;
+}
+
+.just-saved .log-status-text {
+  animation: saved-fade 900ms ease-out;
+}
+
+@keyframes saved-pop {
+  0% { transform: translateX(-50%) scale(1); }
+  35% { transform: translateX(-50%) scale(1.9); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+
+@keyframes saved-fade {
+  0% { color: var(--accent); }
+  100% { color: inherit; }
+}
+
+/* ---------- 6 Protokollbereich ---------- */
+
+.log-panel {
+  display: grid;
+  flex: 0 0 100%;
+  gap: 10px;
+  min-width: 0;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+}
+
+/* Im offenen Protokollbereich gilt der Zeiger der Bedienelemente, nicht der Kachel. */
+.exercise-card .log-panel {
+  cursor: auto;
+}
+
+/* „Historie“ sieht aus wie ein Link, öffnet aber ein Fenster (deshalb ein Knopf). */
+.log-history {
+  justify-self: start;
+  min-height: 48px;
+  margin: -8px 0;
+  padding: 0 12px 0 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.log-numbers {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.stepper {
+  min-width: 0;
+}
+
+/* Wdh. und das andere Wertfeld: ab 360 px nebeneinander (Wdh. links), darunter untereinander.
+   Die Beschriftung darf umbrechen; die Felder stehen unten bündig. */
+@media (min-width: 360px) {
+  .log-numbers.has-reps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+
+  .has-reps .stepper:only-child {
+    grid-column: 1 / -1;
+  }
+
+  .has-reps .stepper-button {
+    flex-basis: 44px;
+    width: 44px;
+  }
+
+  .has-reps .stepper-input {
+    font-size: 1.15rem;
+  }
+}
+
+.stepper-label,
+.power-label {
+  display: block;
+  margin: 0 0 3px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+
+.stepper-controls {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-raised);
+}
+
+.stepper-button,
+.stepper-input {
+  min-height: 50px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: inherit;
+}
+
+.stepper-button {
+  flex: 0 0 64px;
+  width: 64px;
+  font-size: 1.5rem;
+  font-weight: 750;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.stepper-button:active {
+  background: var(--accent-soft);
+}
+
+/* Mindestens 16 px Schrift, damit iOS beim Antippen nicht in das Feld zoomt. */
+.stepper-input {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  padding: 0;
+  border-right: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.stepper-input[aria-invalid="true"] {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+/* Power: drei Direkt-Knöpfe, ein Antippen speichert. */
+.power-choice {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.power-button {
+  display: grid;
+  min-height: 58px;
+  place-items: center;
+  align-content: center;
+  gap: 1px;
+  padding: 4px 2px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  color: var(--text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.power-symbol {
+  font-size: 1.4rem;
+  line-height: 1.1;
+}
+
+.power-word {
+  font-size: 0.85rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+/* Ohne heutigen Eintrag: „ok“ als Vorschlag – gestrichelt, nicht gefüllt. */
+.power-button.is-suggested {
+  border: 2px dashed var(--accent);
+}
+
+.power-button[aria-pressed="true"] {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.log-note-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.log-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 10px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.log-remove {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--warning);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.log-next {
+  min-height: 52px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 850;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* ---------- 7 Infokarten und Sicherung ---------- */
+
+.info-card > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 70px;
+  padding: 13px 15px;
+}
+
+.info-card summary > span:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+}
+
+.info-card summary strong {
+  display: block;
+  font-size: 0.97rem;
+  line-height: 1.28;
+}
+
+.info-card summary small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+/* Sicherheit in Warnfarbe, die übrigen Infokarten in Akzentfarbe */
+.info-card .summary-icon {
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: 1.1rem;
+}
+
+.info-card .progression-icon,
+.info-card .backup-icon,
+.info-card .legend-icon,
+.info-card .ai-icon,
+.info-card .plan-icon {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.chevron {
+  flex: 0 0 10px;
+  width: 10px;
+  height: 10px;
+  margin-right: 2px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 160ms ease;
+}
+
+details[open] > summary .chevron {
+  transform: rotate(225deg) translate(-1px, -1px);
+}
+
+.info-content {
+  padding: 0 15px 15px;
+  border-top: 1px solid var(--line);
+}
+
+.info-content > :first-child {
+  margin-top: 13px;
+}
+
+.info-content h3 {
+  margin: 15px 0 5px;
+  font-size: 0.96rem;
+}
+
+.info-content p,
+.info-content li {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.info-content li strong {
+  color: var(--text);
+}
+
+.info-content ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 19px;
+}
+
+.rule {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule:last-child {
+  border-bottom: 0;
+}
+
+.rule h3 {
+  margin-top: 0;
+}
+
+.rule p + ul {
+  margin-top: 8px;
+}
+
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.backup-button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.backup-button:disabled {
+  border-color: var(--line);
+  background: var(--surface-raised);
+  color: var(--muted);
+  cursor: default;
+}
+
+.backup-button-outline {
+  border-color: var(--line);
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+/* Knöpfe „Plan laden“ und „Vorherigen Plan wiederherstellen“: Text darf umbrechen */
+.plan-button {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  line-height: 1.3;
+}
+
+/* Ladeansicht ohne Plan */
+.empty-plan {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.empty-plan p {
+  margin: 0;
+}
+
+.empty-plan .plan-button {
+  width: 100%;
+}
+
+.plan-message {
+  padding: 10px 12px;
+  border: 1px solid var(--warning);
+  border-radius: 12px;
+  background: var(--warning-soft);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+/* „Mit KI optimieren“ */
+.ai-label {
+  display: block;
+  margin: 12px 0 5px;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.ai-instructions {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1rem;
+  resize: vertical;
+}
+
+/* Kennzahlen im vollständigen Plan */
+.metric-values {
+  margin-top: 4px;
+}
+
+/* ---------- 8 Meldungen und Rückgängig ---------- */
+
+/* Protokoll-Meldung bleibt beim Scrollen oben sichtbar. */
+.log-message {
+  position: sticky;
+  z-index: 2;
+  top: 8px;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--warning);
+  border-radius: 12px;
+  background: var(--warning-soft);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.load-error {
+  margin: 22px 0 0;
+  padding: 14px;
+  border: 1px solid var(--warning);
+  border-radius: 14px;
+  background: var(--warning-soft);
+  color: var(--text);
+}
+
+/* Hinweis, falls die Module nicht starten: erst nach 3 s sichtbar, sonst blitzt er bei jedem Start
+   kurz auf (app.js entfernt ihn). */
+.start-failed {
+  visibility: hidden;
+  animation: start-failed-show 0s linear 3s forwards;
+}
+
+@keyframes start-failed-show {
+  to { visibility: visible; }
+}
+
+/* Rückgängig-Leiste nach dem Löschen: unten im Daumenbereich fixiert. */
+.undo-bar {
+  position: fixed;
+  z-index: 10;
+  bottom: calc(env(safe-area-inset-bottom) + 14px);
+  left: 50%;
+  display: flex;
+  width: min(100% - 28px, 480px);
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 14px;
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 25%);
+  font-size: 0.95rem;
+  font-weight: 700;
+  transform: translateX(-50%);
+}
+
+.undo-button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--accent);
+  font-weight: 850;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* ---------- 9 Historie ---------- */
+
+.history-dialog {
+  width: min(100% - 20px, 640px);
+  max-width: none;
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.history-dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+/* Kopf mit „✕“ bleibt stehen, nur der Inhalt scrollt. */
+.history-window {
+  display: flex;
+  max-height: inherit;
+  flex-direction: column;
+}
+
+.history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 8px 8px 15px;
+  border-bottom: 1px solid var(--line);
+}
+
+.history-close {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.history-content {
+  min-height: 0;
+  padding: 13px 15px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.history-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.history-tile {
+  display: grid;
+  flex: 1 1 78px;
+  align-content: start;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--surface-raised);
+}
+
+.history-tile span,
+.history-text {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.history-tile strong {
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+
+.history-text {
+  margin: 8px 0 0;
+}
+
+.history-heading {
+  margin: 16px 0 6px;
+  font-size: 0.96rem;
+}
+
+.history-heading:first-child {
+  margin-top: 0;
+}
+
+.history-chart {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.history-chart svg {
+  display: block;
+}
+
+.history-chart text {
+  fill: var(--muted);
+  font-size: 0.85rem;
+  text-anchor: middle;
+}
+
+/* Der Rand in Flächenfarbe hält die Zahl lesbar, wo die Linie dahinter verläuft. */
+.history-chart .chart-value {
+  fill: var(--text);
+  font-weight: 800;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+}
+
+.history-chart .chart-week {
+  fill: var(--text);
+  font-weight: 750;
+}
+
+.chart-deload {
+  fill: var(--line);
+  opacity: 0.5;
+}
+
+.chart-axis {
+  stroke: var(--line);
+}
+
+.chart-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.chart-point {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 2;
+  paint-order: stroke;
+}
+
+.chart-point.is-estimated {
+  fill: var(--surface);
+  stroke: var(--accent);
+  paint-order: normal;
+}
+
+.history-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.history-entry {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.history-entry span,
+.history-entry em {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.history-score {
+  flex: none;
+  color: var(--accent);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 10 Anpassungen je Gerät ---------- */
+
+@media (min-width: 600px) {
+  .app-shell {
+    padding-top: 30px;
+  }
+
+  .day-button {
+    min-height: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
+
+  /* Ohne Animation sofort sichtbar – sonst bliebe der Hinweis verborgen. */
+  .start-failed {
+    visibility: visible;
+  }
+}

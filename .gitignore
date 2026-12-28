@@ -1,0 +1,10 @@
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+*.log
+.vscode/
+.idea/
+
+# Persönliche Daten: eigenes privates Repository (traingsplan-daten), nie hier committen
+daten/
