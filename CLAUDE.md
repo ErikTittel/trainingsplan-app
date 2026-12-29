@@ -34,6 +34,11 @@ zusammen mit gewollt geändertem Verhalten anpassen.
 Nie über `file://`. Der Service Worker liefert cache-first aus – beim Testen DevTools „Update on
 reload“ nutzen. Prüfumfang je Art der Änderung: [docs/pruefung.md](docs/pruefung.md).
 
+## Git
+
+Änderungen direkt auf `main` committen und pushen, ohne eigenen Branch und ohne Pull Request, wenn der
+Nutzer nichts anderes angibt. Committet und gepusht wird weiterhin nur auf Wunsch des Nutzers.
+
 ## Regeln, die leicht übersehen werden
 
 - **`CACHE_NAME` in `sw.js` hochzählen** bei jeder Änderung an einer ausgelieferten Datei; neue
