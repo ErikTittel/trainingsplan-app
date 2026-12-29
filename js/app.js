@@ -14,8 +14,8 @@ import {
   describePlanChange, describePlanLine, describeWeek, formatLoadedDate, phaseLabel, weekButtonLabels
 } from "./format.js";
 import {
-  findCard, focusTrainingStart, focusWeekButton, hideUndo, renderDayNavigation, renderLegend, renderPhaseNavigation,
-  renderProgress, renderWeekControl, renderWorkout, setupTrainingStart, setupWarmup, showUndo
+  findCard, focusTrainingStep, focusWeekButton, hideUndo, renderDayNavigation, renderLegend, renderPhaseNavigation,
+  renderProgress, renderWeekControl, renderWorkout, setupWarmup, showUndo
 } from "./ui-workout.js";
 import { renderExerciseCard, updateCardSummary } from "./ui-exercise.js";
 import {
@@ -79,11 +79,13 @@ function start() {
   document.querySelector("#start-failed")?.remove();
   try {
     state.logStatus = openLog();
-    setupWarmup((open) => {
-      state.warmupOpen = open;
-      saveView();
+    setupWarmup({
+      onStart: () => startTraining(null),
+      onToggle: (open) => {
+        state.warmupOpen = open;
+        saveView();
+      }
     });
-    setupTrainingStart(startTraining);
     setupTraining({ onClose: closeTraining, onBack: trainingBack, onForward: trainingForward });
     setupBackup({ onExport: exportBackup, onImport: importBackup });
     setupAiCopy({ onCopy: copyForAi, onCreate: copyForNewPlan });
@@ -359,7 +361,8 @@ function showWorkout() {
   const cards = workout.exercises.map((exercise) => renderExerciseCard(exercise, {
     phaseId: state.phaseId,
     info: exerciseLog(workout, exercise),
-    totalWeeks: state.plan.totalWeeks
+    totalWeeks: state.plan.totalWeeks,
+    onOpen: () => startTraining(exercise.id)
   }));
   renderWorkout(workout, state.plan.workouts, cards, state.warmupOpen);
   showProgress(workout);
@@ -385,23 +388,19 @@ function showProgress(workout) {
 // Trainingsmodus
 // ---------------------------------------------------------------------------
 
-// „Training starten“ beginnt mit dem Aufwärmen. Ist heute schon ein Teil erfasst („Training
-// fortsetzen“), geht es mit der ersten offenen Übung weiter.
-function startTraining() {
-  const workout = currentWorkout();
-  const entries = todaySession(workout)?.entries ?? {};
-  const started = workout.exercises.some((exercise) => entries[exercise.id]);
-  const open = workout.exercises.find((exercise) => !entries[exercise.id]);
+// Antippen in der Übersicht: Der Trainingsmodus beginnt bei dieser Übung (null = Aufwärmen).
+function startTraining(exerciseId) {
   state.overviewScrollY = window.scrollY;
-  goToPage(started && open ? open.id : null);
+  goToPage(exerciseId);
 }
 
 function closeTraining() {
   cancelUndo();
+  const { exerciseId } = state.training;
   state.training = null;
   hideTraining();
   window.scrollTo(0, state.overviewScrollY);
-  focusTrainingStart();
+  focusTrainingStep(exerciseId);
   saveView();
 }
 

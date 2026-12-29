@@ -149,6 +149,27 @@ export async function openApp(t, browser, { now = MONDAY, storage = {}, width = 
       await app.run((wanted) => window.test.find(wanted).click(), name);
     }
   };
+  // Tippt mit dem Finger auf die Stelle, an der ein Text steht – was dort liegt, reagiert.
+  app.tap = async (text) => {
+    await app.sees(text);
+    const point = await app.run((wanted) => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (!node.data.includes(wanted) || !node.parentElement.checkVisibility()) continue;
+        node.parentElement.scrollIntoView({ block: "center" });
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const { left, top, width, height } = range.getClientRects()[0];
+        return { x: left + width / 2, y: top + height / 2 };
+      }
+      return null;
+    }, text);
+    assert.ok(point, `Text „${text}“ nicht gefunden.`);
+    const mouse = { ...point, button: "left", clickCount: 1 };
+    await send("Input.dispatchMouseEvent", { type: "mousePressed", ...mouse });
+    await send("Input.dispatchMouseEvent", { type: "mouseReleased", ...mouse });
+  };
   // Tippt in ein Feld (ersetzt den Inhalt). Der Fokus bleibt im Feld; app.enter() übernimmt den Wert.
   app.type = async (name, text) => {
     await waitForControl(name, "field");

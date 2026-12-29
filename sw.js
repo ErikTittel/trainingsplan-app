@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "trainingsplan-v28";
+const CACHE_NAME = "trainingsplan-v29";
 const APP_SHELL = [
   "./",
   "./index.html",

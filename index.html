@@ -46,14 +46,14 @@
         <h2 id="workout-title" class="workout-title"></h2>
         <span id="today-label" class="today-label"></span>
       </div>
-      <button id="training-start" class="training-button training-start" type="button">Training starten</button>
-      <details id="workout-warmup" class="warmup" open hidden>
-        <summary>
-          <span id="warmup-heading" class="warmup-heading">Aufwärmen</span>
-          <span class="chevron" aria-hidden="true"></span>
-        </summary>
+      <!-- Der Knopf mit der Überschrift nimmt Antippen im ganzen Block an (style.css), der Pfeil klappt zu. -->
+      <div id="workout-warmup" class="warmup" hidden>
+        <div class="warmup-head">
+          <button id="warmup-heading" class="warmup-heading" type="button">Aufwärmen</button>
+          <button id="warmup-toggle" class="warmup-toggle" type="button" aria-label="Aufwärmschritte" aria-expanded="true" aria-controls="warmup-steps"><span class="chevron" aria-hidden="true"></span></button>
+        </div>
         <ol id="warmup-steps" class="warmup-steps"></ol>
-      </details>
+      </div>
     </section>
 
     <section class="exercise-section" aria-labelledby="exercise-heading" data-plan-only hidden>
@@ -111,8 +111,8 @@
           <h3>Bedienung</h3>
           <ul>
             <li><strong>−</strong> / <strong>+</strong> neben der Woche: zur vorherigen Woche zurück bzw. nächste Woche starten – wenn die Leistung es erlaubt. Die Phase folgt der Woche.</li>
-            <li>„Training starten“ zeigt jede Übung einzeln und groß, beginnend mit dem Aufwärmen. „Leistung eintragen“ öffnet die Eingabe, „Weiter →“ führt zur nächsten Übung.</li>
-            <li>Im Training: <strong>‹</strong> / <strong>›</strong> = zurück bzw. weiter ohne Eingabe · <strong>!</strong> = Sicherheitsregeln · <strong>✕</strong> = zurück zur Übersicht. „Training fortsetzen“ springt zur ersten offenen Übung.</li>
+            <li>Aufwärmen oder eine Übung antippen startet dort das Training: jede Übung einzeln und groß. Der Pfeil beim Aufwärmen klappt die Schritte zu. „Leistung eintragen“ öffnet die Eingabe, „Weiter →“ führt zur nächsten Übung.</li>
+            <li>Im Training: <strong>‹</strong> / <strong>›</strong> = zurück bzw. weiter ohne Eingabe · <strong>!</strong> = Sicherheitsregeln · <strong>✕</strong> = zurück zur Übersicht.</li>
             <li>Power antippen speichert sofort – auch mit unveränderten Werten vom letzten Mal.</li>
             <li>Wdh. eintragen: eine Zahl pro Übung. Weichen die Sätze ab, trage den abgerundeten Durchschnitt ein und schreibe die Einzelheiten in den Kommentar.</li>
             <li>„Historie“ zeigt deine Leistung in allen bisherigen Trainings der Übung als Diagramm und Liste.</li>

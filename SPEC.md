@@ -32,12 +32,12 @@ Ohne Großbuchstaben-Überschriften und ohne Erklärtexte über den Übungen; Te
    Zeile, mehr brechen um; vorgewählt die Phase der aktuellen Woche) für Vorgabe, Tempo und Ablauf.
 4. **Aktuelle Einheit** – Titel der Einheit, daneben „Heute“ bzw. der Wochentag („· nächste
    Einheit“ an Tagen ohne Krafttraining).
-5. **Training starten** – großer Knopf, öffnet den Trainingsmodus (siehe dort).
-6. **Aufwärmen** – aufklappbarer Block „Aufwärmen · 9 Min“ mit nummerierten Schritten; Gruppen
-   („5 Min Mobility“) mit Unterpunkten. Offen beim Laden und nach einem Wechsel der Einheit.
-7. **Übungen** – nummeriert 1, 2, 3 … in der Reihenfolge des Plans (keine Supersätze); Zähler
-   „erfasst / gesamt“ (z. B. „3 / 8“); Meldungszeile des Protokolls; Karten (nur Anzeige).
-8. **Infokarten** (aufklappbar) – „Sicherheit zuerst“ (alle Sicherheitsregeln), „Kürzel &
+5. **Aufwärmen** – Block „Aufwärmen · 9 Min“ mit nummerierten Schritten; Gruppen
+   („5 Min Mobility“) mit Unterpunkten. Antippen öffnet den Trainingsmodus beim Aufwärmen; der Pfeil
+   rechts klappt die Schritte zu und auf. Offen beim Laden und nach einem Wechsel der Einheit.
+6. **Übungen** – nummeriert 1, 2, 3 … in der Reihenfolge des Plans (keine Supersätze); Zähler
+   „erfasst / gesamt“ (z. B. „3 / 8“); Meldungszeile des Protokolls; Karten (Antippen öffnet die Übung im Trainingsmodus).
+7. **Infokarten** (aufklappbar) – „Sicherheit zuerst“ (alle Sicherheitsregeln), „Kürzel &
    Bedienung“ (Legende aller Kürzel und Symbole, Bedienhinweise), „Plan & Progression“ (der
    vollständige übergreifende Plan: Bedienhinweis zur Woche, Grundidee, Person (Alter, Größe, Körpergewicht), Annahmen, Wochenverteilung,
    Phasen – Überschrift „1 Grundlage · W1–4 · Entlastung W4“ mit den Hinweisen der Phase –,
@@ -106,7 +106,8 @@ Speicher, ungültiger gespeicherter Plan), zeigt die App nur die **Ladeansicht**
 └────────────────────────────────────────────┘
 ```
 
-- Die Karte zeigt nur an: Antippen bewirkt nichts, erfasst wird im Trainingsmodus.
+- Antippen – überall auf der Karte außer auf dem Hinweis – öffnet den Trainingsmodus bei dieser
+  Übung. Die Karte selbst zeigt nur an, erfasst wird im Trainingsmodus.
 - Die Planangaben der gewählten Phase stehen sofort und ohne Antippen da und sind nicht
   aufklappbar; einzige Ausnahme ist der lange Hinweis (siehe unten). Name, Kennzahlenzeile, Zweck
   und Ablaufschritte sind immer sichtbar. Kompaktheit entsteht durch festes Layout und Kürzel,
@@ -137,7 +138,8 @@ Speicher, ungültiger gespeicherter Plan), zeigt die App nur die **Ladeansicht**
 
 ## Trainingsmodus
 
-„Training starten“ ersetzt die Übersicht durch eine bildschirmfüllende Seite je Schritt: zuerst das
+Antippen des Aufwärmens oder einer Übung ersetzt die Übersicht durch eine bildschirmfüllende Seite je
+Schritt und beginnt beim angetippten; einen eigenen Startknopf gibt es nicht. Die Reihenfolge ist
 Aufwärmen, dann jede Übung der Einheit in Planreihenfolge. Es gilt die in der Übersicht gewählte
 Phase. Nichts scrollt, damit man nicht versehentlich die Stelle verliert; die Texte sind so groß,
 wie sie auf den Bildschirm passen, damit sie aus einiger Entfernung lesbar sind.
@@ -166,8 +168,8 @@ wie sie auf den Bildschirm passen, damit sie aus einiger Entfernung lesbar sind.
   Übersicht.
 - **Kopf:** „✕“ zurück zur Übersicht (gleiche Scrollposition), „!“ öffnet die Sicherheitsregeln als
   Fenster, „‹“/„›“ eine Seite zurück bzw. weiter ohne Eingabe.
-- **Fortsetzen:** Ist heute ein Teil der Übungen erfasst, heißt der Knopf in der Übersicht „Training
-  fortsetzen“ und beginnt bei der ersten offenen Übung; sind alle erfasst, wieder „Training starten“.
+- **Fortsetzen:** in der Übersicht die nächste Übung antippen – die erste noch nicht erfasste ist mit
+  dem Akzentring markiert.
 - **Schriftgröße:** Name und Vorgabe sind immer deutlich größer als Zweck, Ablauf und Hinweis; die
   kleinste Schrift ist 0,85 rem. Passt ein Text selbst damit nicht (sehr kleine Bildschirme,
   Querformat), scrollt nur der Textbereich; abgeschnitten wird nichts. Reicht der Platz in der

@@ -1,16 +1,18 @@
-// Oberfläche: Übungskarte der Übersicht (nur Anzeige; erfasst wird im Trainingsmodus, ui-training.js).
+// Oberfläche: Übungskarte der Übersicht. Antippen öffnet die Übung im Trainingsmodus (ui-training.js);
+// erfasst wird nur dort.
 // Fester Aufbau: Name → Kennzahlenzeile (Vorgabe, Tempo, RPE, Pause) → Zweck, Ablauf, Hinweis.
 // Leere Angaben werden weggelassen.
 // Gibt es zur Übung schon einen Eintrag, stehen Wdh., Gewicht/Zeit und Power hinter dem Namen und der
 // Kommentar hinter dem Zweck (immer der jüngste Eintrag, heute oder vom letzten Training).
 
-import { makeElement } from "./dom.js";
+import { makeButton, makeElement } from "./dom.js";
 import { abbreviate, formatEntry, formatTempo, trainingDetail } from "./format.js";
 
 // options:
 //   phaseId    – gewählte Phase
 //   info       – Protokollstand der Übung { today, latest } (siehe app.js)
 //   totalWeeks – Länge des Plans
+//   onOpen     – Rückruf beim Antippen der Karte
 export function renderExerciseCard(exercise, options) {
   const tempo = formatTempo(exercise.tempo[options.phaseId]);
   const card = makeElement("article", "exercise-card");
@@ -19,8 +21,10 @@ export function renderExerciseCard(exercise, options) {
   number.append(exercise.number, makeElement("span", "log-state"));
 
   const body = makeElement("div", "exercise-body");
-  const titleElement = makeElement("strong", "exercise-title", exercise.name);
+  // Der Knopf nimmt Antippen auf der ganzen Karte an (style.css), außer auf dem Hinweis.
+  const titleElement = makeButton("exercise-title", exercise.name);
   titleElement.append(makeElement("span", "exercise-log"));
+  titleElement.addEventListener("click", () => options.onOpen());
   body.append(titleElement);
 
   const metrics = makeElement("div", "metric-row");

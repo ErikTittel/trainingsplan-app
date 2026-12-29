@@ -46,8 +46,8 @@ index.html ── js/app.js  (Einstieg + Steuerung: Zustand, Aktionen)
 | `js/ai-package.js` | KI-Pakete: `plan-anleitung.md` und `beispielplan.json` laden (`loadGuide`, `loadExamplePlan`); Paket „Plan optimieren“ aus Anleitung, geltendem Plan, Protokoll und Anweisungen (`buildAiPackage`); Auftrag „Neuen Plan erstellen“ aus Anleitung und Beispielplan (`buildCreatePackage`); Dateinamen | – |
 | `js/format.js` | Anzeigetexte: Tempo, Kürzel, Zahlen, Einträge (Wdh. zuerst), Sollwert der Wdh. aus der Vorgabe (`repsTarget`), Woche/Phase, Power-Symbole, Rückfragetext zum Planwechsel (`describePlanChange`), Leistungswert (`formatScore`), Angaben zur Person (`describeAthlete`), Planzeile (`describePlanLine`), Ladedatum (`formatLoadedDate`) | calendar, log |
 | `js/dom.js` | `makeElement`, `makeButton`, `makeSvgElement` | – |
-| `js/ui-workout.js` | Wochensteuerung im Kopf („Woche N von 12“, „−“/„+“, Phase darunter), Tag- und Phasenknöpfe (Spaltenzahl nach Zahl der Einheiten bzw. Phasen: `dayColumns`, CSS-Variable `--columns`), Kopf der Einheit, Aufwärmliste (`warmupSteps`, auch für den Trainingsmodus), Knopf „Training starten“, Übungsliste mit Fortschritt („x / y“, nächste Übung), Power-Legende, Rückgängig-Leiste | dom, calendar, format |
-| `js/ui-exercise.js` | Übungskarte der Übersicht (nur Anzeige, inkl. einklappbarem Hinweis), Protokoll-Zusammenfassung, erledigt-Zustand | dom, format |
+| `js/ui-workout.js` | Wochensteuerung im Kopf („Woche N von 12“, „−“/„+“, Phase darunter), Tag- und Phasenknöpfe (Spaltenzahl nach Zahl der Einheiten bzw. Phasen: `dayColumns`, CSS-Variable `--columns`), Kopf der Einheit, Aufwärmliste (`warmupSteps`, auch für den Trainingsmodus), Antippen und Zuklappen des Aufwärmblocks, Übungsliste mit Fortschritt („x / y“, nächste Übung), Power-Legende, Rückgängig-Leiste | dom, calendar, format |
+| `js/ui-exercise.js` | Übungskarte der Übersicht (Antippen öffnet die Übung im Trainingsmodus; einklappbarer Hinweis), Protokoll-Zusammenfassung, erledigt-Zustand | dom, format |
 | `js/ui-training.js` | Trainingsmodus: bildschirmfüllende Seite für Aufwärmen bzw. eine Übung (Anweisungen oder Eingabe), Kopf mit Blättern, Sicherheitsregeln-Fenster, Einpassen der Schriftgröße (`fitText`), Speicher-Bestätigung | dom, format, ui-log-panel, ui-workout |
 | `js/ui-log-panel.js` | Protokollbereich im Trainingsmodus: Zahlen-Stepper (Wdh. zuerst, Beschriftung mit Soll/Ist), Power-Knöpfe, Kommentar, Status, „Weiter →“ | dom, log, format |
 | `js/ui-history.js` | Ansicht „Historie“ (`<dialog>`): Kennzahlen, Liniendiagramm als SVG, Liste aller Trainings | dom, format, performance |
@@ -95,6 +95,10 @@ speichert bei Protokolländerungen sofort (`commitLog`) → zeichnet neu. Zwei A
 - `updateCardSummary()` und `updateExercisePage()` aktualisieren nach dem Speichern nur die Angaben
   der Karte bzw. der Seite, **ohne Neuaufbau** – so bleiben Fokus und Eingaben erhalten. Danach
   aktualisiert `showProgress()` Zähler und „nächste Übung“.
+
+**Tippfläche der Übersicht:** Karte und Aufwärmblock enthalten je einen Knopf (Name bzw. Überschrift),
+dessen `::after` die ganze Fläche bedeckt (`style.css`). Hinweis und Pfeil liegen per
+`position: relative` darüber und reagieren selbst. Beide Knöpfe rufen `startTraining(exerciseId)` auf.
 
 **Trainingsmodus:** `#training` liegt außerhalb von `.app-shell`; solange er sichtbar ist, ist die
 Übersicht ausgeblendet (`hidden`) und kann nicht scrollen. `fitText` sucht die größte Schrift, mit

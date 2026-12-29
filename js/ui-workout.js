@@ -16,8 +16,8 @@ const elements = {
   workoutTitle: document.querySelector("#workout-title"),
   warmup: document.querySelector("#workout-warmup"),
   warmupHeading: document.querySelector("#warmup-heading"),
+  warmupToggle: document.querySelector("#warmup-toggle"),
   warmupSteps: document.querySelector("#warmup-steps"),
-  trainingStart: document.querySelector("#training-start"),
   exerciseCount: document.querySelector("#exercise-count"),
   exerciseList: document.querySelector("#exercise-list"),
   powerLegend: document.querySelector("#power-legend"),
@@ -103,9 +103,20 @@ export function renderPhaseNavigation(phases, selectedPhaseId, onSelect) {
   elements.phaseNavigation.hidden = false;
 }
 
-// Meldet Auf- und Zuklappen des Aufwärmblocks (onToggle(offen?)).
-export function setupWarmup(onToggle) {
-  elements.warmup.addEventListener("toggle", () => onToggle(elements.warmup.open));
+// Aufwärmblock: Antippen startet das Training (onStart), der Pfeil klappt die Schritte auf und zu
+// (onToggle(offen?)).
+export function setupWarmup({ onStart, onToggle }) {
+  elements.warmupHeading.addEventListener("click", () => onStart());
+  elements.warmupToggle.addEventListener("click", () => {
+    const open = elements.warmupSteps.hidden;
+    setWarmupOpen(open);
+    onToggle(open);
+  });
+}
+
+function setWarmupOpen(open) {
+  elements.warmupSteps.hidden = !open;
+  elements.warmupToggle.setAttribute("aria-expanded", String(open));
 }
 
 // Kopf der Einheit, Aufwärmen und Übungskarten (cards: fertig gebaute Kartenelemente).
@@ -124,7 +135,7 @@ export function renderWorkout(workout, workouts, cards, warmupOpen, today = new 
 function renderWarmup(warmup, open) {
   elements.warmupHeading.textContent = `Aufwärmen · ${warmup.duration}`;
   elements.warmupSteps.replaceChildren(...warmupSteps(warmup));
-  elements.warmup.open = open;
+  setWarmupOpen(open);
   elements.warmup.hidden = false;
 }
 
@@ -140,21 +151,16 @@ export function warmupSteps(warmup) {
   });
 }
 
-// Knopf „Training starten“ (onStart bei jedem Antippen)
-export function setupTrainingStart(onStart) {
-  elements.trainingStart.addEventListener("click", () => onStart());
+// Gibt den Fokus an die Karte einer Übung bzw. an das Aufwärmen (exerciseId null).
+export function focusTrainingStep(exerciseId) {
+  const button = exerciseId === null ? elements.warmupHeading : findCard(exerciseId)?.querySelector("button");
+  button?.focus({ preventScroll: true });
 }
 
-export function focusTrainingStart() {
-  elements.trainingStart.focus({ preventScroll: true });
-}
-
-// Fortschritt der Einheit: Zähler „erfasst / gesamt“, Markierung der nächsten offenen Übung und
-// Beschriftung des Trainingsknopfs (fortsetzen, sobald ein Teil der Übungen erfasst ist).
+// Fortschritt der Einheit: Zähler „erfasst / gesamt“ und Markierung der nächsten offenen Übung.
 export function renderProgress(doneCount, total, nextExerciseId) {
   elements.exerciseCount.textContent = `${doneCount} / ${total}`;
   elements.exerciseCount.setAttribute("aria-label", `${doneCount} von ${total} Übungen heute erfasst`);
-  elements.trainingStart.textContent = doneCount > 0 && nextExerciseId ? "Training fortsetzen" : "Training starten";
   for (const card of elements.exerciseList.querySelectorAll(".exercise-card")) {
     card.classList.toggle("is-next", card.dataset.exerciseId === nextExerciseId);
   }

@@ -297,27 +297,45 @@ input:focus-visible {
   text-align: right;
 }
 
-/* Aufwärmen: aufklappbarer Block mit nummerierten Schritten */
+/* Aufwärmen: Block mit nummerierten Schritten. Antippen startet das Training, der Pfeil klappt zu. */
 .warmup {
+  position: relative; /* Bezug für die Tippfläche (.warmup-heading::after) */
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--surface);
 }
 
-.warmup > summary {
+.warmup-head {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  align-items: stretch;
   min-height: 48px;
-  padding: 8px 15px;
 }
 
 .warmup-heading {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0 8px 15px;
+  border: 0;
+  background: none;
   color: var(--accent);
+  text-align: left;
   font-size: 0.9rem;
   font-weight: 850;
   letter-spacing: 0.04em;
+}
+
+/* Liegt über der Tippfläche des Blocks. */
+.warmup-toggle {
+  position: relative;
+  display: grid;
+  flex: 0 0 48px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .warmup-steps {
@@ -400,6 +418,7 @@ input:focus-visible {
 }
 
 .exercise-card {
+  position: relative; /* Bezug für die Tippfläche (.exercise-title::after) */
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
@@ -447,9 +466,48 @@ input:focus-visible {
 
 .exercise-title {
   display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
   font-size: 1.02rem;
+  font-weight: 700;
   line-height: 1.28;
+  text-align: left;
   overflow-wrap: anywhere;
+}
+
+/* Tippfläche: Der Knopf mit dem Namen gilt für die ganze Karte bzw. den ganzen Aufwärmblock. */
+.exercise-title,
+.warmup-heading {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.exercise-title::after,
+.warmup-heading::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  content: "";
+}
+
+.exercise-title:active::after,
+.warmup-heading:active::after {
+  background: var(--accent);
+  opacity: 0.12;
+}
+
+.exercise-title:focus-visible,
+.warmup-heading:focus-visible {
+  outline: none;
+}
+
+.exercise-title:focus-visible::after,
+.warmup-heading:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -5px;
 }
 
 .metric-row {
@@ -492,6 +550,7 @@ input:focus-visible {
 
 /* Hinweis unter den Ablaufschritten: eingeklappt eine Zeile, angetippt vollständig. */
 .instruction-note {
+  position: relative; /* über der Tippfläche der Karte: Antippen klappt nur den Hinweis auf */
   margin: 2px 0 0;
 }
 
@@ -835,7 +894,8 @@ input:focus-visible {
   transition: transform 160ms ease;
 }
 
-details[open] > summary .chevron {
+details[open] > summary .chevron,
+[aria-expanded="true"] > .chevron {
   transform: rotate(225deg) translate(-1px, -1px);
 }
 
@@ -1453,10 +1513,6 @@ details[open] > summary .chevron {
   font-weight: 850;
   cursor: pointer;
   touch-action: manipulation;
-}
-
-.training-start {
-  margin-bottom: 12px;
 }
 
 /* Rückgängig oben über dem Text: unten läge es auf „Weiter →“. */

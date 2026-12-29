@@ -37,7 +37,7 @@ describe("Plan", () => {
   test("erster Start: Ladeansicht, Fehler verständlich, danach sofort die heutige Einheit", async (t) => {
     const app = await openApp(t, browser);
     await app.sees("Noch kein Plan geladen", "Plan mit KI erstellen");
-    await app.seesNot("Training starten", "Sicherheit zuerst");
+    await app.seesNot("Aufwärmen", "Sicherheit zuerst");
     assert.equal(await app.stored(LOG_KEY), null, "ohne Plan wird nichts ins Protokoll geschrieben");
 
     await app.chooseFile("Plan laden", "kein JSON");
@@ -45,7 +45,7 @@ describe("Plan", () => {
     await app.sees("Noch kein Plan geladen");
 
     await app.chooseFile("Plan laden", testPlan());
-    await app.sees("Testplan", "Woche 3 von 8", "Phase 1", "Einheit 1 – Kraft", "Heute", "0 / 3", "Training starten");
+    await app.sees("Testplan", "Woche 3 von 8", "Phase 1", "Einheit 1 – Kraft", "Heute", "0 / 3", "Aufwärmen · 8 Min");
     await app.seesNot("Noch kein Plan geladen", "Plan mit KI erstellen");
     assert.deepEqual((await app.stored(PLAN_KEY)).plan, testPlan(), "der Plan wird unverändert gespeichert");
 
@@ -114,7 +114,7 @@ describe("Plan", () => {
         await app.click(weekdays[workout.day], `Phase ${phase + 1}`);
         await check();
       }
-      await app.click("Training starten");
+      await app.click("Aufwärmen");
       for (const exercise of workout.exercises) {
         await app.click("Nächste Übung");
         await app.sees(exercise.name);
@@ -131,7 +131,7 @@ describe("Plan", () => {
 describe("Training", () => {
   test("ganze Einheit erfassen", async (t) => {
     const app = await openApp(t, browser, { storage: withPlan() });
-    await app.click("Training starten");
+    await app.click("Aufwärmen");
     await app.sees("Aufwärmen · 8 Min", "Hüftkreisen");
     await app.click("Weiter →");
     await app.sees("1 / 3", "Kniebeuge", "3×8–10", "noch kein Eintrag");
@@ -152,7 +152,7 @@ describe("Training", () => {
     await app.click("Leistung eintragen", "Power ok", "Weiter →");
     await app.sees("3 / 3", "Plank");
     await app.click("Leistung eintragen", "Zeit in Sekunden erhöhen", "Power schwach", "Training abschließen ✓");
-    await app.sees("3 / 3", "Training starten", "9 Wdh. · 82,5 kg 💪", "„Straps, gut“", "5 Wdh. 🙂", "30 s 🥵");
+    await app.sees("3 / 3", "Einheit 1 – Kraft", "9 Wdh. · 82,5 kg 💪", "„Straps, gut“", "5 Wdh. 🙂", "30 s 🥵");
 
     const { updatedAt, ...session } = (await app.stored(LOG_KEY)).sessions["2027-01-18_e1"];
     assert.ok(updatedAt.startsWith("2027-01-18T09:"));
@@ -167,9 +167,33 @@ describe("Training", () => {
     });
   });
 
+  test("Antippen von Aufwärmen oder Übung startet dort das Training", async (t) => {
+    const app = await openApp(t, browser, { storage: withPlan() });
+    await app.tap("Hüftkreisen");
+    await app.sees("Aufwärmen · 8 Min", "Weiter →");
+    await app.click("Training verlassen");
+
+    // Auch neben dem Namen, z. B. auf der Vorgabe; jede Übung ist direkt erreichbar
+    await app.tap("3×30 s");
+    await app.sees("3 / 3", "Plank", "Leistung eintragen");
+    await app.click("Zurück");
+    await app.sees("2 / 3", "Klimmzug");
+    await app.click("Training verlassen");
+
+    // Hinweis und Pfeil klappen nur auf bzw. zu
+    await app.tap("Ablagen im Rack einstellen");
+    await app.click("Aufwärmschritte");
+    await app.seesNot("Hüftkreisen", "Leistung eintragen", "Weiter →");
+    await app.reopen();
+    await app.sees("Aufwärmen · 8 Min", "0 / 3");
+    await app.seesNot("Hüftkreisen");
+    await app.click("Aufwärmschritte");
+    await app.sees("Hüftkreisen");
+  });
+
   test("ungültige Zahl wird gemeldet und nicht gespeichert", async (t) => {
     const app = await openApp(t, browser, { storage: withPlan() });
-    await app.click("Training starten", "Weiter →", "Leistung eintragen");
+    await app.click("Kniebeuge", "Leistung eintragen");
     await app.type("Gewicht", "abc");
     await app.click("Weiter →");
     await app.sees("Bitte eine gültige Zahl eingeben.", "1 / 3", "Noch nicht erfasst");
@@ -186,7 +210,7 @@ describe("Training", () => {
 
   test("Eintrag löschen und rückgängig machen", async (t) => {
     const app = await openApp(t, browser, { storage: withPlan() });
-    await app.click("Training starten", "Weiter →", "Leistung eintragen");
+    await app.click("Kniebeuge", "Leistung eintragen");
     await app.type("Gewicht", "80");
     await app.enter();
     await app.sees("✓ Heute erfasst");
@@ -203,7 +227,7 @@ describe("Training", () => {
   test("nächstes Training: letzte Werte vorbelegt, Historie vergleicht", async (t) => {
     const app = await openApp(t, browser, { storage: withPlan(earlierTraining()) });
     await app.sees("9 Wdh. · 60 kg 🙂", "„Box tief“", "0 / 3");
-    await app.click("Training starten", "Weiter →");
+    await app.click("Kniebeuge");
     await app.sees("Letztes Mal (W2 · 11.01.) 9 Wdh. · 60 kg 🙂 „Box tief“");
     await app.click("Leistung eintragen");
     assert.equal(await app.value("Gewicht"), "60");
@@ -218,23 +242,21 @@ describe("Training", () => {
 
   test("Sicherheitsregeln sind auch im Trainingsmodus erreichbar", async (t) => {
     const app = await openApp(t, browser, { storage: withPlan() });
-    await app.click("Training starten", "Sicherheitsregeln");
+    await app.click("Aufwärmen", "Sicherheitsregeln");
     await app.sees("Schmerzregel", "Bei Schmerz aufhören.", "Last senken");
   });
 
   test("am selben Tag geht es an gleicher Stelle weiter, am nächsten Tag mit der Übersicht", async (t) => {
     const app = await openApp(t, browser, { storage: withPlan() });
-    await app.click("Training starten", "Weiter →", "Leistung eintragen", "Power ok");
+    await app.click("Kniebeuge", "Leistung eintragen", "Power ok");
     await app.sees("✓ Heute erfasst");
     await app.reopen("2027-01-18T11:00:00+01:00");
     await app.sees("1 / 3", "Kniebeuge", "✓ Heute erfasst");
     await app.click("Training verlassen");
-    await app.sees("1 / 3", "Training fortsetzen");
-    await app.click("Training fortsetzen");
-    await app.sees("2 / 3", "Klimmzug");
+    await app.sees("1 / 3", "Einheit 1 – Kraft");
 
     await app.reopen("2027-01-19T10:00:00+01:00");
-    await app.sees("Einheit 2 – Sprung", "Donnerstag · nächste Einheit", "0 / 1", "Training starten");
+    await app.sees("Einheit 2 – Sprung", "Donnerstag · nächste Einheit", "0 / 1", "Aufwärmen · 5 Min");
   });
 });
 
@@ -242,7 +264,7 @@ test("Woche einstellen: Phase folgt, Grenzen gesperrt, bleibt dauerhaft und steh
   const app = await openApp(t, browser, { storage: withPlan() });
   await app.click("Woche 4 starten");
   await app.sees("Woche 4 von 8", "Phase 1 · Entlastungswoche", "3×8–10");
-  await app.click("Training starten", "Weiter →", "Leistung eintragen", "Power ok", "Training verlassen");
+  await app.click("Kniebeuge", "Leistung eintragen", "Power ok", "Training verlassen");
   await app.click("Woche 5 starten");
   await app.sees("Woche 5 von 8", "Phase 2", "4×5");
   const session = (await app.stored(LOG_KEY)).sessions["2027-01-18_e1"];
@@ -298,8 +320,8 @@ describe("Daten des Nutzers", () => {
   test("Protokoll einer neueren App-Version wird nie überschrieben", async (t) => {
     const newer = testLog([], { schema: 99 });
     const app = await openApp(t, browser, { storage: withPlan(newer) });
-    await app.sees("neueren App-Version", "Training starten");
-    await app.click("Woche 4 starten", "Training starten", "Weiter →", "Leistung eintragen", "Power ok");
+    await app.sees("neueren App-Version", "Aufwärmen · 8 Min");
+    await app.click("Woche 4 starten", "Kniebeuge", "Leistung eintragen", "Power ok");
     await app.sees("neueren App-Version", "Noch nicht erfasst");
     assert.deepEqual(await app.stored(LOG_KEY), newer);
   });
@@ -307,7 +329,7 @@ describe("Daten des Nutzers", () => {
   test("Speicher voll: sichtbare Meldung, gespeicherter Stand bleibt", async (t) => {
     const app = await openApp(t, browser, { storage: withPlan(earlierTraining()) });
     const before = await app.stored(LOG_KEY);
-    await app.click("Training starten", "Weiter →", "Leistung eintragen");
+    await app.click("Kniebeuge", "Leistung eintragen");
     await app.run(() => { Storage.prototype.setItem = () => { throw new Error("voll"); }; });
     await app.click("Power stark");
     await app.sees("konnte nicht gespeichert werden", "Noch nicht erfasst");
@@ -346,7 +368,7 @@ test("offline: App startet nach dem ersten Laden ohne Netz und speichert", async
   await app.goOffline();
   await app.reopen();
   await app.sees("Testplan", "Woche 3 von 8");
-  await app.click("Training starten", "Weiter →", "Leistung eintragen", "Power ok");
+  await app.click("Kniebeuge", "Leistung eintragen", "Power ok");
   await app.sees("✓ Heute erfasst");
   await app.reopen();
   await app.sees("✓ Heute erfasst");
