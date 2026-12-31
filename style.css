@@ -1310,16 +1310,22 @@ details[open] > summary .chevron,
   overflow: hidden;
 }
 
+/* Bewusst nicht position: fixed: Auf dem iPhone reagierten die Knöpfe sonst nach dem Drehen ins
+   Querformat und zurück nicht mehr. Die Übersicht ist ausgeblendet, die Seite füllt also allein das Fenster. */
 .training {
-  position: fixed;
-  inset: 0;
   display: flex;
+  height: 100dvh;
   flex-direction: column;
   gap: 10px;
   padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   overflow-y: auto; /* nur nötig, wenn die Eingabe auf sehr kleinen Bildschirmen nicht passt */
   overscroll-behavior: none;
   background: var(--bg);
+}
+
+/* Für einen Moment nach dem Drehen (ui-training.js): Die geänderte Höhe erzwingt ein neues Layout. */
+.training.is-realigning {
+  height: calc(100dvh - 1px);
 }
 
 .training > * {

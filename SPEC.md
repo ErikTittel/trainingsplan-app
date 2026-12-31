@@ -174,6 +174,8 @@ wie sie auf den Bildschirm passen, damit sie aus einiger Entfernung lesbar sind.
   kleinste Schrift ist 0,85 rem. Passt ein Text selbst damit nicht (sehr kleine Bildschirme,
   Querformat), scrollt nur der Textbereich; abgeschnitten wird nichts. Reicht der Platz in der
   Eingabe auch dafür nicht, scrollt die Seite der Übung.
+- **Drehen:** Hoch- und Querformat sind beide bedienbar. Nach dem Drehen passt sich die Seite an, alle
+  Knöpfe reagieren weiter, Übung und offene Eingabe bleiben.
 
 ## Protokollbereich
 

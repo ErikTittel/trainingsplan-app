@@ -30,6 +30,8 @@ const FONT_RANGES = {
 };
 // Halbierungsschritte bei der Suche nach der größten passenden Schrift
 const FIT_STEPS = 8;
+// Wartezeit nach dem Drehen, bis iOS seine Drehanimation beendet hat (Millisekunden)
+const ROTATION_SETTLE_MS = 400;
 
 let fontRange = FONT_RANGES.page;
 
@@ -51,6 +53,21 @@ export function setupTraining(actions) {
   });
   // Drehen des Geräts, Meldungszeile ein/aus: Schrift neu einpassen
   new ResizeObserver(fitText).observe(elements.text);
+  let timer = null;
+  window.matchMedia("(orientation: portrait)").addEventListener("change", () => {
+    clearTimeout(timer);
+    timer = setTimeout(realign, ROTATION_SETTLE_MS);
+  });
+}
+
+// Nach dem Drehen: Seite an den Fensteranfang setzen und neu anordnen. iOS behielt sonst die
+// Tippflächen der vorherigen Ausrichtung, und kein Knopf reagierte mehr.
+function realign() {
+  if (elements.training.hidden) return;
+  window.scrollTo(0, 0);
+  elements.training.classList.add("is-realigning");
+  // Zwei Bilder: Die geänderte Höhe muss einmal wirklich gezeichnet werden.
+  requestAnimationFrame(() => requestAnimationFrame(() => elements.training.classList.remove("is-realigning")));
 }
 
 // Zeigt das Aufwärmen. actions = { next() }
@@ -133,6 +150,7 @@ function showPage(page) {
   elements.forward.disabled = !page.canForward;
   elements.text.replaceChildren(...page.text);
   elements.action.replaceChildren(page.action);
+  window.scrollTo(0, 0);
   elements.training.scrollTop = 0;
   elements.text.scrollTop = 0;
   fontRange = page.range;

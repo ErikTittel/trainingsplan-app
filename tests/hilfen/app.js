@@ -170,6 +170,12 @@ export async function openApp(t, browser, { now = MONDAY, storage = {}, width = 
     await send("Input.dispatchMouseEvent", { type: "mousePressed", ...mouse });
     await send("Input.dispatchMouseEvent", { type: "mouseReleased", ...mouse });
   };
+  // Dreht das Gerät ins Querformat bzw. zurück ins Hochformat
+  app.rotate = async (landscape) => {
+    const size = landscape ? { width: 760, height: width } : { width, height: 760 };
+    await send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: true });
+    await waitFor(() => app.run((wanted) => innerWidth === wanted, size.width), () => "Drehen hat nicht geklappt.");
+  };
   // Tippt in ein Feld (ersetzt den Inhalt). Der Fokus bleibt im Feld; app.enter() übernimmt den Wert.
   app.type = async (name, text) => {
     await waitForControl(name, "field");

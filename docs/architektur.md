@@ -48,7 +48,7 @@ index.html ── js/app.js  (Einstieg + Steuerung: Zustand, Aktionen)
 | `js/dom.js` | `makeElement`, `makeButton`, `makeSvgElement` | – |
 | `js/ui-workout.js` | Wochensteuerung im Kopf („Woche N von 12“, „−“/„+“, Phase darunter), Tag- und Phasenknöpfe (Spaltenzahl nach Zahl der Einheiten bzw. Phasen: `dayColumns`, CSS-Variable `--columns`), Kopf der Einheit, Aufwärmliste (`warmupSteps`, auch für den Trainingsmodus), Antippen und Zuklappen des Aufwärmblocks, Übungsliste mit Fortschritt („x / y“, nächste Übung), Power-Legende, Rückgängig-Leiste | dom, calendar, format |
 | `js/ui-exercise.js` | Übungskarte der Übersicht (Antippen öffnet die Übung im Trainingsmodus; einklappbarer Hinweis), Protokoll-Zusammenfassung, erledigt-Zustand | dom, format |
-| `js/ui-training.js` | Trainingsmodus: bildschirmfüllende Seite für Aufwärmen bzw. eine Übung (Anweisungen oder Eingabe), Kopf mit Blättern, Sicherheitsregeln-Fenster, Einpassen der Schriftgröße (`fitText`), Speicher-Bestätigung | dom, format, ui-log-panel, ui-workout |
+| `js/ui-training.js` | Trainingsmodus: bildschirmfüllende Seite für Aufwärmen bzw. eine Übung (Anweisungen oder Eingabe), Kopf mit Blättern, Sicherheitsregeln-Fenster, Einpassen der Schriftgröße (`fitText`), Neuausrichten nach dem Drehen (`realign`), Speicher-Bestätigung | dom, format, ui-log-panel, ui-workout |
 | `js/ui-log-panel.js` | Protokollbereich im Trainingsmodus: Zahlen-Stepper (Wdh. zuerst, Beschriftung mit Soll/Ist), Power-Knöpfe, Kommentar, Status, „Weiter →“ | dom, log, format |
 | `js/ui-history.js` | Ansicht „Historie“ (`<dialog>`): Kennzahlen, Liniendiagramm als SVG, Liste aller Trainings | dom, format, performance |
 | `js/ui-info.js` | „Sicherheit zuerst“, „Plan & Progression“ (vollständiger übergreifender Plan: Grundidee, Wochenverteilung, Phasen mit ihren Hinweisen, Progression, Ampelregel, weitere Themen, Kennzahlen …) | dom, format |
@@ -101,7 +101,9 @@ dessen `::after` die ganze Fläche bedeckt (`style.css`). Hinweis und Pfeil lieg
 `position: relative` darüber und reagieren selbst. Beide Knöpfe rufen `startTraining(exerciseId)` auf.
 
 **Trainingsmodus:** `#training` liegt außerhalb von `.app-shell`; solange er sichtbar ist, ist die
-Übersicht ausgeblendet (`hidden`) und kann nicht scrollen. `fitText` sucht die größte Schrift, mit
+Übersicht ausgeblendet (`hidden`) und kann nicht scrollen. Die Seite liegt im normalen Seitenfluss
+(`height: 100dvh`), nicht `position: fixed`: Damit reagierten auf dem iPhone nach dem Drehen ins
+Querformat und zurück die Knöpfe nicht mehr. `fitText` sucht die größte Schrift, mit
 der der Text in den freien Platz passt (`--main-size`, `--detail-size`, Grenzen in `FONT_RANGES`),
 nach jedem Seitenwechsel, nach dem Speichern und bei Größenänderung (`ResizeObserver`).
 

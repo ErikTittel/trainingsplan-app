@@ -246,6 +246,22 @@ describe("Training", () => {
     await app.sees("Schmerzregel", "Bei Schmerz aufhören.", "Last senken");
   });
 
+  test("Drehen ins Querformat und zurück: Übung und Eingabe bleiben, Knöpfe reagieren", async (t) => {
+    const app = await openApp(t, browser, { storage: withPlan() });
+    await app.click("Kniebeuge");
+    await app.rotate(true);
+    await app.rotate(false);
+    await app.tap("Leistung eintragen");
+    await app.type("Gewicht in Kilogramm", "80");
+    await app.rotate(true);
+    await app.rotate(false);
+    assert.equal(await app.value("Gewicht in Kilogramm"), "80");
+    await app.tap("Weiter →");
+    await app.sees("2 / 3", "Klimmzug", "Leistung eintragen");
+    await app.tap("✕");
+    await app.sees("1 / 3", "Einheit 1 – Kraft");
+  });
+
   test("am selben Tag geht es an gleicher Stelle weiter, am nächsten Tag mit der Übersicht", async (t) => {
     const app = await openApp(t, browser, { storage: withPlan() });
     await app.click("Kniebeuge", "Leistung eintragen", "Power ok");

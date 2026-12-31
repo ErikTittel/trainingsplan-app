@@ -167,6 +167,9 @@ DevTools → Sources: in `js/app.js` einen Syntaxfehler einbauen (nur lokal, nic
    da, gleiche Übung; „✕“ → Scrollposition wie vorher.
 2a. App 2 Minuten offen liegen lassen → Bildschirm bleibt an (ab iOS 18.4 in der
    Home-Bildschirm-App; ältere Versionen sperren wie gewohnt).
+2b. Im Trainingsmodus drehen: hoch → quer → hoch, je einmal auf der Anweisungs- und der Eingabeseite
+   (dort auch nach einer Tastatureingabe). Danach reagieren „✕“, „!“, „‹“, „›“ und der große Knopf
+   unten. Das lässt sich nur auf dem Gerät prüfen; in Chrome tritt der Fehler nicht auf.
 3. Flugmodus: Eintrag erfassen → gespeichert.
 4. „Sichern“ → Teilen-Dialog, „In Dateien sichern“; Datei per „Wiederherstellen“ wieder einlesbar.
 5. „Für KI kopieren“ → „Kopiert …“; in Notizen einfügen → vollständiger Text.
