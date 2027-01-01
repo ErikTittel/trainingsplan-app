@@ -12,7 +12,8 @@ Eine mobile Trainingsplan-App für das iPhone im Fitnessstudio. Jede Person nutz
 eigenen Gerät mit ihrem eigenen Plan, den sie als Datei lädt (siehe „Ohne Plan“ und „Mein Plan“;
 Format: [docs/datenformate.md](docs/datenformate.md), Teil A). Wer noch keinen Plan hat, lässt ihn
 sich von einer KI erstellen (siehe „Plan mit KI erstellen“). Die App zeigt nur den eigenen Plan –
-keinen Beispielplan – und ist zugleich seine Lesefassung. Zwischen zwei Sätzen soll in Sekunden ablesbar sein, was als Nächstes kommt
+keinen Beispielplan – und ist zugleich seine Lesefassung. Die Hauptansicht stellt die aktuelle
+Trainingseinheit in den Mittelpunkt. Zwischen zwei Sätzen soll in Sekunden ablesbar sein, was als Nächstes kommt
 und was beim letzten Mal geschafft wurde; das Erfassen kostet wenige Antipper.
 
 ## Aufbau der Seite
@@ -378,4 +379,4 @@ KI-Dienst.
 ## Offene Punkte
 
 - schematische Darstellung der Übungen
-- Synchronisation zwischen Geräten (erfordert eine Änderung der Verfassung, Prinzip VI)
+- Synchronisation zwischen Geräten (Bedingungen: Verfassung, Prinzip VI)

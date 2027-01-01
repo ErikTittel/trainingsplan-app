@@ -1,39 +1,16 @@
 <!--
-Änderungsnotiz
-- Version: 3.2.0 → 3.3.0 (MINOR: Plan und Leistungsdaten liegen nicht mehr in diesem Repository)
-- Begründung: Das Repository ist wieder öffentlich. Die Daten stehen weiter unter Versionskontrolle,
-  im privaten Repository `traingsplan-daten`.
-
-Vorherige Änderung
-- Version: 3.1.0 → 3.2.0 (MINOR: Plan und Leistungsdaten liegen im Repository)
-- Begründung: Repository ist private. Plan soll unter Versionskontrolle, um Änderungen nachverfolgen zu können.
-
-Vorherige Änderung
-- Version: 3.0.0 → 3.1.0 (MINOR: Prinzipien benennen Schutzziele statt Dateien und Abläufe)
-- Begründung: Prinzip III band den Plan an die Datei `plan.json` im Repository; ein Plan, den
-  der Nutzer selbst als Datei lädt, wäre damit unzulässig und als Nutzerdatum ungeschützt.
-- Geändert: III – Plandaten im Format von datenformate.md Teil A statt „ausschließlich in
-  plan.json“; die App ersetzt einen Plan höchstens als Ganzes; Arbeitsregel „Formatänderung im
-  selben Commit in der Prüfung“ entfernt (steht in CLAUDE.md und docs/architektur.md).
-  IV – ein App-Update berührt alle Daten des Nutzers nicht (Protokoll, selbst geladener Plan).
-  V – „Sicherheitsregeln des Plans“ statt Dateiname. VI – gilt für alle Daten des Nutzers
-  (erfasste Werte und selbst geladener Plan); im Repository höchstens ein Beispielplan;
-  Begründung ohne Planlänge.
-- Unverändert: I, II, Code-Aufbau, Governance
-- Folgedokumente: mit der Umsetzung von „Plan als Datei laden“ (SPEC.md, docs/)
-
-- Version: 2.8.1 → 3.0.0 (MAJOR: Prinzipien gestrafft, Oberflächen-Details entfernt)
-- Begründung: Das frühere Prinzip III legte Kartenaufbau, Aufklappregeln und erfasste Felder
-  fest; fast jedes Feature brauchte vorab eine Ausnahme (2.4.0, 2.5.0, 2.8.0, 2.8.1). Die
-  Verfassung regelt künftig nur dauerhafte Grundsätze; Oberfläche und Verhalten regelt SPEC.md.
-- Neu nummeriert: I Reines Web, II Im Studio bedienbar (vorher II + Kern von III), III Plan als
-  Daten (vorher IV), IV Offline (vorher V), V Sicherheitsregeln (vorher VI), VI Protokoll
-  (vorher VII)
-- Verschoben: Kartenaufbau, Protokollbereich, erfasste Felder → SPEC.md; retiredExercises,
-  Supersätze → plan-anleitung.md; network-first und CACHE_NAME → docs/architektur.md und
-  CLAUDE.md; Prüfszenarien → docs/pruefung.md; Sprache, Commits, Feature-Spezifikationen →
-  CLAUDE.md
-- Governance: Verfassungsänderungen müssen nicht mehr als eigener Commit erfolgen
+Letzte Änderung (ältere Stände: Git-Historie)
+- Version: 3.3.0 → 4.0.0 (MAJOR: Prinzipien I, III und VI gelockert)
+- Begründung: Die Verfassung soll Schutzziele sichern, ohne naheliegende Funktionen auszuschließen.
+- I: gilt für die ausgelieferte App; begründete Bibliotheken als lokale Datei und freiwillige Dienste
+  nach Wahl des Nutzers sind zulässig.
+- II: Aussage zur Hauptansicht nach SPEC.md verschoben.
+- III: Planänderungen in der App auf ausdrückliche Aktion zulässig, vorheriger Stand
+  wiederherstellbar; Übungs-IDs gelten über Pläne hinweg, Einheiten- und Phasen-IDs je Plan.
+- IV: Kernfunktionen benannt, die offline gehen müssen; relative Pfade regelt docs/architektur.md.
+- VI: Übertragung zulässig, wenn der Nutzer sie einschaltet; Arbeitsregeln zu daten/ stehen in
+  CLAUDE.md.
+- Abschnitt „Code-Aufbau“ entfernt (steht in docs/architektur.md).
 -->
 # Verfassung der Trainingsplan-PWA
 
@@ -45,10 +22,12 @@ keine Verfassungsänderung, solange sie den Prinzipien unten nicht widerspricht.
 
 ### I. Reines Web ohne Build
 
-- Die App besteht nur aus HTML, CSS und JavaScript (auch ES-Module), die der Browser direkt lädt.
-- Es gibt KEINE Frameworks, Build-Tools, Transpiler, Paketabhängigkeiten oder externen Skripte.
-- Statisches Hosting genügt: kein Server-Code, keine gehostete Datenbank, keine Anmeldung, keine
-  laufenden Kosten.
+- Die ausgelieferte App besteht nur aus HTML, CSS und JavaScript (auch ES-Module), die der Browser
+  direkt lädt: KEIN Build, KEIN Framework, KEINE Skripte von fremden Servern.
+- Eine einzelne Bibliothek ist zulässig, wenn sie als Datei im Repository liegt, ohne Build läuft
+  und ihr Nutzen den Pflegeaufwand deutlich überwiegt (Begründung in `docs/architektur.md`).
+- Für den Betrieb der App genügt statisches Hosting: kein eigener Server, keine Anmeldung, keine
+  laufenden Kosten. Dienste, die der Nutzer selbst wählt, sind nur als freiwilliger Zusatz zulässig.
 
 **Begründung:** Die App muss ohne Toolchain verständlich und wartbar bleiben – auch mit
 Grundkenntnissen.
@@ -58,8 +37,7 @@ Grundkenntnissen.
 - Mobile-first für iPhone-Breite (ab 320 px ohne horizontales Scrollen); große Touch-Flächen
   (mindestens 44 × 44 CSS-Pixel); auf Armlänge lesbar, Kontraste mindestens WCAG AA; Hell- und
   Dark Mode gleichwertig.
-- Die Hauptansicht stellt die aktuelle Trainingseinheit in den Mittelpunkt; was man für die
-  nächste Übung braucht, ist ohne Suchen erreichbar.
+- Was man für die nächste Übung braucht, ist ohne Suchen erreichbar.
 - Erfassen ist freiwillig und geht mit wenigen Antippern; das Training funktioniert auch ganz
   ohne Eingabe.
 
@@ -71,18 +49,20 @@ Licht und wenig Aufmerksamkeit für Bedienung.
 - Trainingsinhalte und Planstruktur stehen nur in Plandaten im Format von
   `docs/datenformate.md` (Teil A), nie im Code. Planänderungen sind ohne Codeänderung möglich
   (Regeln: `plan-anleitung.md`).
-- Der Plan beschreibt das Soll. Die App verändert einen Plan nie; sie ersetzt ihn höchstens als
-  Ganzes. Erfasste Werte stehen nie im Plan.
-- Übungen, Einheiten und Phasen tragen stabile, eindeutige IDs, die NIE umbenannt oder
-  wiederverwendet werden. Ein Protokolleintrag gehört zu genau einer Übungs-ID.
+- Der Plan beschreibt das Soll; erfasste Werte stehen nie im Plan. Die App ändert oder ersetzt
+  einen Plan nur auf ausdrückliche Aktion des Nutzers; der vorherige Stand bleibt wiederherstellbar.
+- Eine Übungs-ID bezeichnet dauerhaft dieselbe Übung, auch über Pläne hinweg. Sie wird NIE umbenannt
+  und NIE für eine andere Übung verwendet. Ein Protokolleintrag gehört zu genau einer Übungs-ID.
+- IDs von Einheiten und Phasen sind im Plan eindeutig und bleiben gleich, solange der Plan
+  fortgeführt wird; ein neuer Plan darf sie neu vergeben.
 
 **Begründung:** Der Plan soll sich ändern und austauschen lassen, ohne dass erfasste Trainings
 ihren Bezug verlieren.
 
-### IV. Offline und relativ deploybar
+### IV. Offline nutzbar
 
-- Die App ist als PWA installierbar und nach dem ersten Laden offline nutzbar; alle Pfade sind
-  relativ (Betrieb unter `/<repo-name>/`).
+- Die App ist als PWA installierbar. Nach dem ersten Laden funktionieren Plan ansehen, trainieren,
+  erfassen und sichern ohne Netz; nur Zusatzfunktionen dürfen Netz brauchen.
 - Ein App-Update erreicht die Nutzer zuverlässig und berührt die Daten des Nutzers (Protokoll,
   selbst geladener Plan) nicht (Mechanik: `docs/architektur.md`).
 
@@ -98,12 +78,12 @@ Fehlerquelle bei Service Workern.
 
 ### VI. Daten des Nutzers: lokal, robust, eigene Daten
 
-- Daten des Nutzers – erfasste Werte und ein selbst geladener Plan – liegen nur im
-  Browserspeicher des Geräts. Keine Tracker, keine Analytics.
-- Sie verlassen das Gerät nur durch eine ausdrückliche Aktion des Nutzers; die App überträgt
-  nichts selbst.
-  Für KI-Agenten liegen sie höchstens in einem eigenen privaten Repository, lokal unter `daten/`
-  eingebunden und nie in diesem; hier gibt es nur den Beispielplan `beispielplan.json`.
+- Daten des Nutzers – erfasste Werte und sein Plan – liegen auf dem Gerät. Keine Tracker, keine
+  Analytics.
+- Sie verlassen das Gerät nur durch eine ausdrückliche Aktion des Nutzers oder eine Übertragung (z. B.
+  Synchronisation), die er selbst eingeschaltet hat: an ein Ziel seiner Wahl und jederzeit
+  abschaltbar. Ohne Übertragung bleibt die App voll nutzbar.
+- In diesem Repository liegen nie Daten eines Nutzers.
 - Jede Eingabe wird sofort gespeichert; Schließen, Neuladen oder ein App-Update kosten keine Werte.
 - Export als Datei und Import daraus sind immer möglich (Sicherung und Gerätewechsel).
 - Das gespeicherte Format ist versioniert; ältere Stände werden beim Laden migriert, nie
@@ -115,11 +95,6 @@ Fehlerquelle bei Service Workern.
 Lokale Speicherung ist an Gerät und Browser gebunden – deshalb sind sofortiges Speichern,
 Export/Import und Migration Pflicht und kein Komfort.
 
-## Code-Aufbau
-
-Fachlogik ohne DOM, Speicherzugriff an genau einer Stelle gekapselt, Oberfläche in eigenen
-Modulen. Einzelheiten und Abhängigkeitsregeln: `docs/architektur.md`.
-
 ## Governance
 
 - Diese Verfassung hat Vorrang vor allen anderen Projektdokumenten. Jede Information hat genau ein
@@ -127,8 +102,9 @@ Modulen. Einzelheiten und Abhängigkeitsregeln: `docs/architektur.md`.
   wiederholen.
 - Vor einer neuen Funktion wird geprüft, ob sie einem Prinzip widerspricht. Nur dann ist die
   Verfassung zu ändern – vor oder zusammen mit der Umsetzung, mit Begründung in der Änderungsnotiz
-  am Dateianfang. Gestaltungsfragen der Oberfläche sind kein Anlass für eine Verfassungsänderung.
+  am Dateianfang (nur die letzte Änderung; ältere stehen in der Git-Historie).
+  Gestaltungsfragen der Oberfläche sind kein Anlass für eine Verfassungsänderung.
 - Versionierung nach SemVer: MAJOR für entfernte oder neu definierte Prinzipien, MINOR für neue
   Prinzipien oder Abschnitte, PATCH für Klarstellungen und Formulierungen.
 
-**Version**: 3.3.0 | **Ratified**: 2026-11-14 | **Last Amended**: 2026-12-27
+**Version**: 4.0.0 | **Ratified**: 2026-11-14 | **Last Amended**: 2027-01-01

@@ -53,7 +53,7 @@ beginnen; die letzte `lastWeek` ist die Planlänge.
 
 | Feld | Pflicht | Beschreibung |
 |---|---|---|
-| `id` | ja | Schlüssel für phasenabhängige Werte der Übungen (`phase1` …). Nur `a–z`, `0–9`, `-`. Steht auch in gespeicherten Trainings – nicht umbenennen. |
+| `id` | ja | Schlüssel für phasenabhängige Werte der Übungen (`phase1` …). Nur `a–z`, `0–9`, `-`. Steht auch in gespeicherten Trainings – nicht umbenennen, solange der Plan fortgeführt wird. |
 | `name` | ja | z. B. „Fundament“; angezeigt als „1 Fundament“ |
 | `firstWeek`, `lastWeek` | ja | Ganzzahlen; Phasenknopf zeigt „W1–4“ |
 | `deloadWeek` | nein | Entlastungswoche innerhalb der Phase („Entlastungswoche“ im Kopf, „Entl.“ im Protokoll) |
@@ -68,7 +68,7 @@ ignoriert (nicht abgelehnt, aber nicht angezeigt); ihr Inhalt gehört in `notes`
 
 | Feld | Pflicht | Beschreibung |
 |---|---|---|
-| `id` | ja | Stabile Kennung (`e1` …). Nie umbenennen oder wiederverwenden. |
+| `id` | ja | Kennung (`e1` …), im Plan eindeutig. Nicht umbenennen oder anders vergeben, solange der Plan fortgeführt wird; ein neuer Plan beginnt wieder mit `e1`. |
 | `day` | ja | `Mo`, `Di`, `Mi`, `Do`, `Fr`, `Sa` oder `So`; je Tag höchstens eine Einheit. Nur Tage mit einer Einheit erscheinen in der Tagesauswahl (Lauf-/Recovery-Tage stehen nicht in `workouts`). |
 | `title` | ja | „Einheit 1 – Zug und Hüfte“; der Tagesknopf zeigt den Teil nach „Einheit N –“ |
 | `warmup` | ja | Aufwärmen: `{ "duration": "9 Min", "steps": [...] }`. Ein Schritt ist ein Text oder eine Gruppe `{ "title": "5 Min Mobility", "items": ["Open Book 8/Seite", …] }`. Angezeigt als „Aufwärmen · 9 Min“ mit nummerierten Schritten, Gruppen mit Unterpunkten. |
@@ -82,7 +82,7 @@ sich und lässt sich unabhängig verschieben. Die Nummer vergibt `plan.js` aus d
 
 | Feld | Pflicht | Phasenwert¹ | Beschreibung |
 |---|---|---|---|
-| `id` | ja | | Stabile Kennung, im ganzen Plan eindeutig, nur `a–z`, `0–9`, `-`. **Nie umbenennen oder wiederverwenden** – daran hängt das Protokoll. |
+| `id` | ja | | Stabile Kennung, im ganzen Plan eindeutig, nur `a–z`, `0–9`, `-`. **Nie umbenennen und nie für eine andere Übung verwenden**, auch nicht in einem neuen Plan – daran hängt das Protokoll. |
 | `name` | ja | | Anzeigename |
 | `rest` | nein | | Satzpause, z. B. „90 s“, „2 min“ → Kennzahl `P 90 s` |
 | `phaseProgression` | ja | ja | Vorgabe (Sätze × Wdh., Last); „/Seite“ wird als „/S.“ angezeigt |
@@ -125,7 +125,8 @@ Gesamtgewicht.
 Wird eine Übung aus `exercises` gelöscht, kommt sie hierher: `{ "id": "…", "name": "…",
 "retired": "JJJJ-MM-TT" }` (`retired` freiwillig). Die `id` ist damit gesperrt und kann nicht
 versehentlich für eine andere Übung wiederverwendet werden; alte Protokolleinträge behalten so
-einen lesbaren Namen (auch im KI-Paket, Teil C).
+einen lesbaren Namen (auch im KI-Paket, Teil C). Kommt dieselbe Übung zurück, erhält sie ihre alte
+`id`, und der Eintrag hier entfällt.
 
 ### A7. Prüfung beim Laden
 

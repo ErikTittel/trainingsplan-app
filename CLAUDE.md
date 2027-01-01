@@ -6,7 +6,8 @@ Hinweise für Claude Code in diesem Repository. Überblick und Dokumentenlandkar
 
 Mobile Trainingsplan-PWA (iPhone, im Fitnessstudio) für einen 12-Wochen-Plan mit lokalem
 Trainingsprotokoll. Reines HTML/CSS/JavaScript (ES-Module unter `js/`) – keine Frameworks, kein
-Build, keine Paketabhängigkeiten, keine CDN-Skripte. Tests nur mit Node-Bordmitteln (`tests/`).
+Build, keine Paketabhängigkeiten, keine CDN-Skripte (Ausnahmen: Verfassung I). Tests nur mit
+Node-Bordmitteln (`tests/`).
 
 Sprache: Oberfläche, Inhalte, Dokumentation, Commit-Nachrichten und Erklärungen an den Nutzer auf
 Deutsch; Erklärungen verständlich für Grundkenntnisse. Bezeichner im Code englisch.
@@ -43,8 +44,8 @@ Nutzer nichts anderes angibt. Committet und gepusht wird weiterhin nur auf Wunsc
 
 - **`CACHE_NAME` in `sw.js` hochzählen** bei jeder Änderung an einer ausgelieferten Datei; neue
   Dateien in `APP_SHELL` aufnehmen. Ausnahme: `plan-anleitung.md` (network-first).
-- **IDs nie umbenennen oder wiederverwenden** (Übungen, Einheiten, Phasen) – daran hängt das
-  Protokoll.
+- **Übungs-IDs nie umbenennen und nie für eine andere Übung verwenden** – daran hängt das Protokoll.
+  IDs von Einheiten und Phasen bleiben gleich, solange ein Plan fortgeführt wird.
 - Keine Trainingsinhalte und keine Planstruktur (Phasen, Wochen, Entlastungswochen, Trainingstage)
   im Code – alles in der Plandatei des Nutzers (einzige Quelle). Im Repository liegt nur der
   Beispielplan `beispielplan.json` (Muster für die KI und Prüfplan, keine Daten eines Nutzers; bei

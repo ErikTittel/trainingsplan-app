@@ -145,7 +145,8 @@ als Erstes beim Start, `style.css` blendet ihn erst nach 3 s ein, damit er nicht
 - Farben nur über die Variablen in `:root` (`style.css`), Dark Mode über
   `prefers-color-scheme`; Touch-Flächen mindestens 44 × 44 px; `[hidden]` blendet immer aus.
 - Bezeichner im Code englisch, Kommentare und Oberfläche deutsch.
-- Keine Frameworks, keine Paketabhängigkeiten (Verfassung I) – auch nicht für die Tests: `tests/`
+- Keine Frameworks, kein Build; derzeit keine Bibliotheken (Bedingungen: Verfassung I; eine Bibliothek
+  hier mit Begründung eintragen). Auch die Tests kommen ohne Pakete aus: `tests/`
   nutzt nur Node-Bordmittel und einen installierten Browser, gehört nicht zur App und steht nicht in
   `APP_SHELL`. Teststrategie und manuelle Prüfung: [pruefung.md](pruefung.md).
 
@@ -154,7 +155,7 @@ als Erstes beim Start, `style.css` blendet ihn erst nach 3 s ein, damit er nicht
 | Vorhaben | Änderungen |
 |---|---|
 | Übung hinzufügen, entfernen, ändern, verschieben; Aufwärmen ändern | nur die Plandatei (Kopie unter `daten/`) nach [plan-anleitung.md](../plan-anleitung.md) (neue `id` für neue Übungen, entfernte in `retiredExercises`), dann in der App „Plan laden“; kein Commit, kein `CACHE_NAME` |
-| Phasen oder Wochen ändern, anderer Trainingstag | nur die Plandatei (Phasen in `periodization.phases`, Tag in `workouts[].day`); Phasen-`id`s nicht umbenennen; dann „Plan laden“. Die eingestellte Woche des Nutzers bleibt; liegt sie hinter dem Planende, gilt die letzte Woche |
+| Phasen oder Wochen ändern, anderer Trainingstag | nur die Plandatei (Phasen in `periodization.phases`, Tag in `workouts[].day`); Phasen-`id`s im fortgeführten Plan nicht umbenennen; dann „Plan laden“. Die eingestellte Woche des Nutzers bleibt; liegt sie hinter dem Planende, gilt die letzte Woche |
 | Neuen Plan mit KI erstellen | In der Ladeansicht „Plan mit KI erstellen“ → „Für KI kopieren“ und in einen KI-Chat einfügen; Auftrag und Fragebogen stehen in [plan-anleitung.md](../plan-anleitung.md), das Muster in `beispielplan.json`. Ergebnis: Plandatei, die der Nutzer mit „Plan laden“ lädt |
 | Plan mit KI optimieren | In der App „Für KI kopieren“ und in einen KI-Chat einfügen – oder Sicherungsdatei bzw. Plandatei nach `daten/` (ignoriert von Git) legen und einen Agenten im Repository mit [plan-anleitung.md](../plan-anleitung.md) arbeiten lassen. Ergebnis: neue Plandatei unter `daten/` (nie im Repository), die der Nutzer mit „Plan laden“ lädt |
 | Bearbeitungsregeln oder Auftrag an die KI ändern | nur `plan-anleitung.md` |

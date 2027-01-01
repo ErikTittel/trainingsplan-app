@@ -17,7 +17,8 @@ docs/datenformate.md. Lies sie vor der ersten Änderung.
 - Halte alle Regeln aus CLAUDE.md und der Verfassung ein, besonders:
   - `CACHE_NAME` in sw.js hochzählen bei jeder Änderung an einer ausgelieferten Datei, neue
     Dateien in `APP_SHELL` aufnehmen (Ausnahme: plan-anleitung.md; es gibt keinen Plan im Repository)
-  - IDs nie umbenennen oder wiederverwenden
+  - Übungs-IDs nie umbenennen und nie für eine andere Übung verwenden; IDs von Einheiten und Phasen
+    im fortgeführten Plan beibehalten
   - Protokollformat geändert → `LOG_SCHEMA` erhöhen und Schritt in `MIGRATIONS` (js/log.js);
     vorhandene Daten nie verwerfen
   - Format der Plandatei (docs/datenformate.md Teil A) geändert → Prüfung in js/plan.js
@@ -27,7 +28,7 @@ docs/datenformate.md. Lies sie vor der ersten Änderung.
   Zustand oder Formate, schreibe docs/architektur.md bzw. docs/datenformate.md fort.
 - Ändere weder SPEC.md noch die Feature-Spezifikation. Ist die Spezifikation unklar,
   widersprüchlich oder nicht umsetzbar: stoppen und das Problem melden, nicht raten.
-- Keine Frameworks, kein Build, keine Abhängigkeiten.
+- Keine Frameworks, kein Build; Bibliotheken nur, wenn die Spezifikation sie vorsieht (Verfassung I).
 - Tests nach den Regeln in docs/pruefung.md („Automatische Tests“) ergänzen bzw. anpassen;
   `node --test` muss bestehen. Tests nie abschwächen, damit sie bestehen.
 - Nicht committen. Keine Dateien unter daten/ verändern.

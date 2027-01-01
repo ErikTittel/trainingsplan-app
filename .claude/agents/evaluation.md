@@ -35,7 +35,7 @@ docs/):
 Schlage Refactorings nur vor, wenn sie spürbaren Nutzen haben (Verständlichkeit, weniger
 Dopplung, leichtere Erweiterung). Jeder Vorschlag: Problem mit Datei:Zeile, Vorschlag, Nutzen,
 Aufwand (klein/mittel/groß), Risiko für das Protokoll. Vorschläge müssen der Verfassung
-entsprechen (kein Framework, kein Build, keine Pakete, keine neuen Ordner wie src/). Gibt es nichts Lohnendes, schreibe das ausdrücklich, statt Vorschläge zu erfinden.
+entsprechen (kein Framework, kein Build, Bibliotheken nur nach Prinzip I) und keine neuen Ordner wie src/ einführen. Gibt es nichts Lohnendes, schreibe das ausdrücklich, statt Vorschläge zu erfinden.
 
 ## Antwort
 

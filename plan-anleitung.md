@@ -147,8 +147,11 @@ Die Leistungsdaten hängen an der `id` einer Übung, nicht an Name, Nummer oder 
 
 Außerdem:
 
-- Eine `id` (Übung, Einheit, Phase) nie umbenennen und nie wiederverwenden – auch keine aus
-  `retiredExercises`.
+- Die `id` einer Übung nie umbenennen und nie für eine andere Übung verwenden – auch keine aus
+  `retiredExercises`. Kommt eine entfernte Übung zurück, bekommt sie ihre alte `id` wieder; ihr
+  Eintrag in `retiredExercises` wird dann gelöscht.
+- Die `id`s von Einheiten und Phasen beim Ändern eines Plans beibehalten. Nur ein ganz neuer Plan
+  beginnt wieder mit `e1` und `phase1`.
 - Jede Übung ist eine eigene Karte; es gibt keine Supersätze oder kombinierten Übungen.
 - Phasenabhängige Werte (`phaseProgression`, `tempo`, `instructions`) sind entweder ein Wert für
   alle Phasen oder ein Objekt mit einem Wert je Phasen-`id` (`phase1`, `phase2`, `phase3`).
